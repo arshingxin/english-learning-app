@@ -17,3 +17,16 @@ export function isPass(heard, target) {
   const matched = targetWords.filter((w) => heardWords.has(w)).length;
   return matched / targetWords.length >= PASS_RATIO;
 }
+
+// Return target words missing from the best-matching transcript so we can coach the child.
+export function missingWords(heardList, target) {
+  const targetWords = words(target);
+  if (targetWords.length === 0) return [];
+  let best = targetWords;
+  for (const heard of heardList ?? []) {
+    const heardSet = new Set(words(heard));
+    const missed = targetWords.filter((w) => !heardSet.has(w));
+    if (missed.length < best.length) best = missed;
+  }
+  return [...new Set(best)];
+}

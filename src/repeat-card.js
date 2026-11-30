@@ -1,4 +1,4 @@
-import { isPass } from './match.js';
+import { isPass, missingWords, words } from './match.js';
 import { listenOnce, recognitionSupported, speak } from './speech.js';
 import { awardStar, isNeedsWork, markNeedsWork } from './store.js';
 import { el } from './dom.js';
@@ -6,20 +6,20 @@ import { el } from './dom.js';
 const MAX_ATTEMPTS = 3;
 
 // "I say one line, the child repeats it." Up to three tries, always encouraging.
-export function createRepeatCard({ text, translation, picture }, { onDone } = {}) {
+export function createRepeatCard({ text, translation, picture }, { onDone, onRetrySlow } = {}) {
   let attempts = 0;
   let finished = false;
-  let selfConfirmOnly = !recognitionSupported();
-  let message = selfConfirmOnly ? '聽一聽，然後自己跟著念，念完按「我說對了」。' : '';
+  const supported = recognitionSupported();
+  let message = supported ? '' : '這個瀏覽器不支援語音辨識，請改用 Chrome 開啟。';
   let reward = null; // 'new' | 'again' once finished
   let busy = false;
   const root = el('div', { class: 'card repeat-card', 'data-testid': 'repeat-card' });
 
-  function finish({ flag }) {
+  function finish({ flag, heard = '' }) {
     finished = true;
     reward = awardStar(text) ? 'new' : 'again';
     if (flag) markNeedsWork(text);
-    if (onDone) onDone({ text, flagged: flag });
+    if (onDone) onDone({ text, flagged: flag, heard });
     render();
   }
 
@@ -29,45 +29,58 @@ export function createRepeatCard({ text, translation, picture }, { onDone } = {}
     render();
     const outcome = await listenOnce();
     busy = false;
-    // The child may have pressed 我說對了 while we were listening.
     if (finished) return;
 
     if (outcome.error === 'start-failed' || outcome.error === 'audio-capture') {
-      selfConfirmOnly = true;
-      message = '這台裝置的麥克風現在無法使用。請先自己念，再按「我說對了」。';
+      message = '這台裝置的麥克風現在無法使用，請檢查麥克風後再試一次。';
       render();
       return;
     }
 
     if (outcome.error === 'not-allowed' || outcome.error === 'service-not-allowed') {
-      selfConfirmOnly = true;
-      message = '需要使用麥克風才能聽到你說話。請在瀏覽器詢問時按「允許」，或先自己念，再按「我說對了」。';
+      message = '需要使用麥克風才能聽到你說話，請在瀏覽器詢問時按「允許」後再試一次。';
+      render();
+      return;
+    }
+
+    // Silence or timeout does not count as an attempt: the child must actually speak.
+    if (!outcome.heard || outcome.heard.length === 0) {
+      message = '沒聽到聲音喔，靠近麥克風再說一次！';
       render();
       return;
     }
 
     attempts += 1;
-    const passed = outcome.heard && outcome.heard.some((h) => isPass(h, text));
+    const heardText = outcome.heard[0];
+    const passed = outcome.heard.some((h) => isPass(h, text));
+    const missed = missingWords(outcome.heard, text);
+    const partial = missed.length > 0 && missed.length < words(text).length;
     if (passed) {
       message = '說得很好！';
-      finish({ flag: false });
+      finish({ flag: false, heard: heardText });
     } else if (attempts >= MAX_ATTEMPTS) {
       message = '你很努力了！我們之後再練習這一句。';
-      finish({ flag: true });
+      finish({ flag: true, heard: heardText });
     } else if (attempts === 1) {
-      message = '再試一次！先聽聽看。';
+      message = partial
+        ? `再試一次！我聽到「${heardText}」，「${missed.slice(0, 2).join('、')}」可以再念清楚一點喔，先聽聽看。`
+        : `再試一次！我聽到「${heardText}」，先聽聽看。`;
       render();
       await speak(text);
+    } else if (onRetrySlow) {
+      message = '我們慢慢說，跟著我把每個音拼起來念。';
+      render();
+      await onRetrySlow();
+    } else if (partial) {
+      message = `我們慢慢說，特別注意「${missed[0]}」，跟著我念。`;
+      render();
+      await speak(missed[0], { slow: true });
+      await speak(text, { slow: true });
     } else {
       message = '我們慢慢說，跟著我念。';
       render();
       await speak(text, { slow: true });
     }
-  }
-
-  function selfConfirm() {
-    message = '說得很好！';
-    finish({ flag: false });
   }
 
   function render() {
@@ -82,13 +95,10 @@ export function createRepeatCard({ text, translation, picture }, { onDone } = {}
       el('button', { class: 'btn small', onclick: () => speak(text) }, '聽一聽'),
       el('button', { class: 'btn small', onclick: () => speak(text, { slow: true }) }, '慢慢聽'),
     );
-    if (!finished) {
-      if (!selfConfirmOnly) {
-        actions.append(
-          el('button', { class: 'btn small mic', onclick: tryOnce, ...(busy ? { disabled: '' } : {}) }, '跟著說'),
-        );
-      }
-      actions.append(el('button', { class: 'btn small ghost', onclick: selfConfirm }, '我說對了'));
+    if (!finished && supported) {
+      actions.append(
+        el('button', { class: 'btn small mic', onclick: tryOnce, ...(busy ? { disabled: '' } : {}) }, '跟著說'),
+      );
     }
     children.push(actions);
 

@@ -2,6 +2,7 @@ import { DAYS, UNITS } from '../data/curriculum.js';
 import { WORD_BANK } from './review.js';
 import { loadProgress, normalizeProgress, resetProgress, saveProgress } from './store.js';
 import { earnedStickers } from './rewards.js';
+import { hasEnglishVoice } from './speech.js';
 import { localDate } from './dates.js';
 import { el } from './dom.js';
 
@@ -10,7 +11,12 @@ export function createGate({ onPass, onBack }) {
   const a = 12 + Math.floor(Math.random() * 8);
   const b = 6 + Math.floor(Math.random() * 4);
   const message = el('p', { class: 'feedback', role: 'alert' });
-  const input = el('input', { id: 'gate-answer', inputmode: 'numeric', autocomplete: 'off' });
+  const input = el('input', {
+    id: 'gate-answer',
+    inputmode: 'numeric',
+    autocomplete: 'off',
+    onkeydown: (e) => { if (e.key === 'Enter') submit(); },
+  });
   const submit = () => {
     if (Number(input.value.trim()) === a * b) onPass();
     else message.textContent = '答案不對，請再試一次。';
@@ -59,7 +65,7 @@ export function createParentScreen({ onBack }) {
     document.body.append(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function chooseFile(event) {
@@ -118,9 +124,13 @@ export function createParentScreen({ onBack }) {
       .map(([word, item]) => `${word} · ${item.due ? `下次複習 ${item.due}` : '已熟練'}`);
 
     const tips = DAYS.filter((d) => d.sentences).flatMap((d) => d.sentences.map((s) => `${s.text}：${s.parentTip}`));
+    const voiceWarning = hasEnglishVoice()
+      ? []
+      : [section('語音檢查', el('p', { class: 'feedback', role: 'status' }, '這台裝置目前沒有可用的美式英文語音，系統可能無法正確念出英文。請在裝置或瀏覽器設定中安裝英文語音（en-US）。'))];
 
     root.replaceChildren(
       el('h1', {}, '家長專區'),
+      ...voiceWarning,
       section('學習進度', list('每日完成狀況', DAYS.map((d) => `Day ${d.day} · ${done(d.day) ? '✅ 完成' : '⬜ 還沒學'}`))),
       ...UNITS.map((u) =>
         el('p', { class: 'chip', 'data-testid': `unit-${u.id}` }, `${u.title}：已完成 ${u.days.filter(done).length} / ${u.days.length} 天`),

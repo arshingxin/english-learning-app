@@ -1,4 +1,4 @@
-import { COSTUMES, BACKGROUNDS, DAILY_STARS } from '../data/rewards.js';
+import { CHARACTERS, COSTUME_CATEGORIES, BACKGROUNDS, BONUS_STICKERS, DAILY_STARS } from '../data/rewards.js';
 import { UNITS } from '../data/curriculum.js';
 import { loadProgress, updateProgress } from './store.js';
 import { daysBetween, localDate } from './dates.js';
@@ -46,19 +46,42 @@ export function completeDay(day, now = new Date()) {
         result.stickers.push(unit.sticker);
       }
     }
+    const stars = p.rewarded.length + DAILY_STARS * p.completed.length;
+    for (const bonus of BONUS_STICKERS) {
+      if (bonus.check(p, stars) && !p.stickers.includes(bonus.id)) {
+        p.stickers.push(bonus.id);
+        result.stickers.push(bonus);
+      }
+    }
   });
   return result;
 }
 
 export function earnedStickers() {
   const earned = loadProgress().stickers;
-  return UNITS.map((u) => ({ ...u.sticker, earned: earned.includes(u.sticker.id) }));
+  const all = [...UNITS.map((u) => u.sticker), ...BONUS_STICKERS];
+  return all.map((s) => ({ id: s.id, emoji: s.emoji, name: s.name, earned: earned.includes(s.id) }));
 }
 
 export function selectedMascot() {
-  const { costume, background } = loadProgress().mascot;
+  const { character, name = '', costumes = {}, background } = loadProgress().mascot;
+  const charObj = CHARACTERS.find((c) => c.id === character) ?? CHARACTERS[0];
+  const worn = [];
+  const costumeByCategory = {};
+  for (const cat of COSTUME_CATEGORIES) {
+    const chosenId = costumes[cat.id];
+    const item = cat.items.find((i) => i.id === chosenId);
+    if (item) {
+      worn.push({ ...item, category: cat.id });
+      costumeByCategory[cat.id] = item.id;
+    }
+  }
   return {
-    costume: COSTUMES.find((c) => c.id === costume) ?? COSTUMES[0],
+    character: charObj,
+    name,
+    displayName: name || charObj.name,
+    costumes: worn,
+    costumeByCategory,
     background: BACKGROUNDS.find((b) => b.id === background) ?? BACKGROUNDS[0],
   };
 }
@@ -66,5 +89,19 @@ export function selectedMascot() {
 export function chooseMascot(kind, id) {
   updateProgress((p) => {
     p.mascot[kind] = id;
+  });
+}
+
+export function renameMascot(name) {
+  updateProgress((p) => {
+    p.mascot.name = String(name ?? '').trim().slice(0, 12);
+  });
+}
+
+export function chooseCostume(category, id) {
+  updateProgress((p) => {
+    if (!p.mascot.costumes || typeof p.mascot.costumes !== 'object') p.mascot.costumes = {};
+    if (!id || id === 'none' || p.mascot.costumes[category] === id) delete p.mascot.costumes[category];
+    else p.mascot.costumes[category] = id;
   });
 }

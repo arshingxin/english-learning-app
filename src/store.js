@@ -1,4 +1,5 @@
 import { DAYS, STAGES, REVIEW_STAGE_IDS } from '../data/curriculum.js';
+import { COSTUMES } from '../data/rewards.js';
 
 // Progress lives in this device's browser only. Every access is guarded because
 // storage can be unavailable (private windows, blocked site data); in that case
@@ -6,7 +7,7 @@ import { DAYS, STAGES, REVIEW_STAGE_IDS } from '../data/curriculum.js';
 const KEY = 'english-progress';
 
 export function defaultProgress() {
-  return { needsWork: [], completed: [], current: null, rewarded: [], stickers: [], streak: { count: 0, last: null }, review: {}, mascot: { costume: 'none', background: 'meadow' } };
+  return { needsWork: [], completed: [], current: null, rewarded: [], stickers: [], streak: { count: 0, last: null }, review: {}, mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' } };
 }
 
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -32,6 +33,16 @@ export function normalizeProgress(raw) {
   const streak = raw.streak && isCount(raw.streak.count) && (raw.streak.last === null || isDate(raw.streak.last)) ? { count: raw.streak.count, last: raw.streak.last } : base.streak;
 
   const mascot = raw.mascot && typeof raw.mascot === 'object' ? raw.mascot : {};
+  const costumes = {};
+  if (mascot.costumes && typeof mascot.costumes === 'object' && !Array.isArray(mascot.costumes)) {
+    for (const [cat, id] of Object.entries(mascot.costumes)) {
+      if (typeof id === 'string' && id !== 'none') costumes[cat] = id;
+    }
+  } else if (typeof mascot.costume === 'string' && mascot.costume !== 'none') {
+    // Migrate legacy single-costume progress into its category slot.
+    const found = COSTUMES.find((c) => c.id === mascot.costume);
+    if (found) costumes[found.category] = found.id;
+  }
 
   // A saved lesson is only kept if its stages make sense for that day.
   let current = null;
@@ -51,7 +62,9 @@ export function normalizeProgress(raw) {
     streak,
     review,
     mascot: {
-      costume: typeof mascot.costume === 'string' ? mascot.costume : base.mascot.costume,
+      character: typeof mascot.character === 'string' ? mascot.character : base.mascot.character,
+      name: typeof mascot.name === 'string' ? mascot.name.trim().slice(0, 12) : '',
+      costumes,
       background: typeof mascot.background === 'string' ? mascot.background : base.mascot.background,
     },
   };

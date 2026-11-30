@@ -8,8 +8,9 @@ import { createGate, createParentScreen } from './parent.js';
 import { warmupWords } from './review.js';
 import { localDate } from './dates.js';
 import { getCurrent, isDayComplete, saveCurrent } from './store.js';
-import { chooseMascot, completeDay, earnedStickers, selectedMascot, streakView, totalStars } from './rewards.js';
-import { BACKGROUNDS, COSTUMES } from '../data/rewards.js';
+import { chooseCostume, chooseMascot, completeDay, earnedStickers, renameMascot, selectedMascot, streakView, totalStars } from './rewards.js';
+import { stopSpeaking } from './speech.js';
+import { BACKGROUNDS, CHARACTERS, COSTUME_CATEGORIES } from '../data/rewards.js';
 import { el } from './dom.js';
 
 const root = document.getElementById('app');
@@ -52,7 +53,7 @@ function renderHome() {
   }
   children.push(
     el('div', { class: 'options' },
-      el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, '我的小狗'),
+      el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, `我的${selectedMascot().displayName}`),
       el('button', { class: 'btn small ghost', onclick: () => goTo('gate') }, '家長專區'),
     ),
   );
@@ -75,31 +76,68 @@ function renderStatus() {
 function renderMascotScreen() {
   const stars = totalStars();
   const chosen = selectedMascot();
-  const option = (kind, item, selectedId, verb) => {
+  const option = (kind, item, selectedId, verb, onSelect) => {
     const locked = stars < item.cost;
+    const active = item.id === selectedId;
     const label = locked
       ? `🔒 ${item.name} 需要 ${item.cost} ⭐`
-      : item.id === selectedId
-        ? `${item.name}（使用中）`
+      : active
+        ? item.name
         : `${verb} ${item.name}`;
     return el(
       'button',
-      { class: item.id === selectedId ? 'btn small' : 'btn small ghost', ...(locked ? { disabled: '' } : {}), onclick: () => { chooseMascot(kind, item.id); render(); } },
+      { class: active ? 'btn small' : 'btn small ghost', 'aria-pressed': String(active), ...(locked ? { disabled: '' } : {}), onclick: () => { (onSelect ?? (() => chooseMascot(kind, item.id)))(); render(); } },
       label,
     );
   };
+  const costumeSections = COSTUME_CATEGORIES.map((cat) => {
+    const selectedId = chosen.costumeByCategory[cat.id] ?? 'none';
+    const noneActive = selectedId === 'none';
+    return el(
+      'div',
+      { class: 'card costume-group', 'aria-label': cat.name },
+      el('h3', {}, cat.name),
+      el(
+        'div',
+        { class: 'options' },
+        el(
+          'button',
+          { class: noneActive ? 'btn small' : 'btn small ghost', 'aria-pressed': String(noneActive), onclick: () => { chooseCostume(cat.id, 'none'); render(); } },
+          '不戴',
+        ),
+        ...cat.items.map((item) => option('costume', item, selectedId, '換上', () => chooseCostume(cat.id, item.id))),
+      ),
+    );
+  });
   const stickers = el('ul', { class: 'stickers', 'aria-label': '貼紙簿' });
   for (const sticker of earnedStickers()) {
     stickers.append(el('li', {}, sticker.earned ? `${sticker.emoji} ${sticker.name}` : '❔ 還沒獲得'));
   }
+  const nameInput = el('input', {
+    id: 'pet-name',
+    maxlength: '12',
+    value: chosen.name,
+    placeholder: chosen.character.name,
+    onkeydown: (e) => { if (e.key === 'Enter') { renameMascot(nameInput.value); render(); } },
+  });
+  const nameRow = el(
+    'div',
+    { class: 'options' },
+    el('label', { for: 'pet-name' }, '寵物名字'),
+    nameInput,
+    el('button', { class: 'btn small', onclick: () => { renameMascot(nameInput.value); render(); } }, '取好了'),
+  );
   return el(
     'section',
     { class: 'home' },
-    el('h1', {}, '我的小狗'),
+    el('h1', {}, `我的${chosen.displayName}`),
     mascotElement(chosen),
     el('p', {}, `⭐ ${stars}`),
-    el('h2', {}, '造型'),
-    el('div', { class: 'options' }, ...COSTUMES.map((c) => option('costume', c, chosen.costume.id, '換上'))),
+    nameRow,
+    el('h2', {}, '夥伴'),
+    el('div', { class: 'options' }, ...CHARACTERS.map((c) => option('character', c, chosen.character.id, '選擇'))),
+    el('h2', {}, '造型（不同分類可以一起戴喔！）'),
+    ...costumeSections,
     el('h2', {}, '背景'),
     el('div', { class: 'options' }, ...BACKGROUNDS.map((b) => option('background', b, chosen.background.id, '換成'))),
     el('h2', {}, '貼紙簿'),
@@ -108,7 +146,7 @@ function renderMascotScreen() {
   );
 }
 
-function renderProgress() {
+function renderProgress(showHome) {
   const total = state.stages.length;
   const stage = state.stages[state.stageIndex];
   const dots = el('div', { class: 'dots', 'aria-hidden': 'true' });
@@ -118,53 +156,77 @@ function renderProgress() {
     { class: 'progress' },
     el('span', { role: 'status', 'aria-label': '進度' }, `第 ${state.stageIndex + 1} / ${total} 段：${stage.title}`),
     dots,
+    ...(showHome ? [el('button', { class: 'btn small ghost progress-home', onclick: goHome }, '回首頁')] : []),
   );
 }
 
 function renderWrapUp(day) {
   const items = (texts) => el('ul', {}, ...texts.map((t) => el('li', {}, t)));
   const { words, sentences } = dayContent(day);
+  const folded = day.review && day.reviewScope === 'course';
+  const listSection = (title, unit, list) =>
+    folded
+      ? el('details', { class: 'map-box' }, el('summary', {}, `${title} · 共 ${list.length} ${unit}（點開看全部）`), items(list))
+      : el('div', {}, el('h3', {}, title), items(list));
   return el(
     'section',
     { class: 'card body wrapup', 'aria-label': '今天學了什麼' },
     el('h2', {}, '🎉 今天學完囉！'),
     el('p', { class: 'reward' }, `⭐ 今天完成，得到 ${state.reward.stars} 顆星星`),
     ...state.reward.stickers.map((s) => el('p', { class: 'reward' }, `${s.emoji} 獲得貼紙：${s.name}`)),
-    el('h3', {}, '單字'),
-    items(words),
-    el('h3', {}, '句子'),
-    items(sentences),
+    listSection('單字', '個', words),
+    listSection('句子', '句', sentences),
   );
 }
 
-function renderStageBody() {
+function renderStageBody(onComplete) {
   const stage = state.stages[state.stageIndex];
   const day = state.day;
-  if (stage.id === 'warmup') return el('div', { class: 'body cards' }, createWarmup(state.warmupWords));
-  if (stage.id === 'phonics') return el('div', { class: 'body cards' }, createPhonics(day.phonics));
+  if (stage.id === 'warmup') return el('div', { class: 'body cards' }, createWarmup(state.warmupWords, { onComplete }));
+  if (stage.id === 'phonics') return el('div', { class: 'body cards' }, createPhonics(day.phonics, { onComplete }));
   if (stage.id === 'sentences') {
+    let remaining = day.sentences.length;
+    const markOne = () => {
+      remaining -= 1;
+      if (remaining === 0) onComplete();
+    };
     return el(
       'div',
       { class: 'body cards' },
       sceneElement(day.scene),
-      ...day.sentences.map((s) => createRepeatCard(s)),
+      ...day.sentences.map((s) => createRepeatCard(s, { onDone: markOne })),
     );
   }
-  if (stage.id === 'speaking') return el('div', { class: 'body cards' }, createDialogue(day.dialogue));
+  if (stage.id === 'speaking') return el('div', { class: 'body cards' }, createDialogue(day.dialogue, { onComplete }));
   if (stage.id === 'wrapup') return renderWrapUp(day);
+  onComplete();
   return el('div', { class: 'card body' }, el('h2', {}, stage.title));
 }
 
 function renderLesson() {
   const isLast = state.stageIndex === state.stages.length - 1;
+  if (isLast) {
+    return el(
+      'section',
+      { class: 'stage' },
+      renderProgress(false),
+      renderStageBody(() => {}),
+      el('button', { class: 'btn big', onclick: goHome }, '回首頁'),
+    );
+  }
+  const hint = el('p', { class: 'feedback stage-hint', role: 'status' }, '完成上面的練習就可以按「下一步」喔！');
+  const nextBtn = el('button', { class: 'btn big', disabled: '', onclick: nextStage }, '下一步');
+  const unlockNext = () => {
+    nextBtn.removeAttribute('disabled');
+    hint.textContent = '';
+  };
   return el(
     'section',
     { class: 'stage' },
-    renderProgress(),
-    renderStageBody(),
-    isLast
-      ? el('button', { class: 'btn big', onclick: goHome }, '回首頁')
-      : el('button', { class: 'btn big', onclick: nextStage }, '下一步'),
+    renderProgress(true),
+    renderStageBody(unlockNext),
+    hint,
+    nextBtn,
   );
 }
 
@@ -213,6 +275,7 @@ function goHome() {
 }
 
 function render() {
+  stopSpeaking();
   const screens = {
     home: renderHome,
     lesson: renderLesson,

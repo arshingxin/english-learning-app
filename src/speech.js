@@ -23,6 +23,16 @@ export function pickVoice(voices) {
   return english.find((v) => PREFERRED_VOICES.test(v.name)) ?? english.find((v) => /^en[-_]US$/i.test(v.lang)) ?? null;
 }
 
+export function hasEnglishVoice() {
+  const synth = window.speechSynthesis;
+  if (!synth) return false;
+  return Boolean(pickVoice(synth.getVoices()));
+}
+
+export function stopSpeaking() {
+  window.speechSynthesis?.cancel();
+}
+
 export function speak(text, { slow = false } = {}) {
   const synth = window.speechSynthesis;
   if (!synth) return Promise.resolve();

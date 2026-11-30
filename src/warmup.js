@@ -1,4 +1,5 @@
 import { WORD_BANK, recordAnswer } from './review.js';
+import { wordPictureElement } from './art.js';
 import { localDate } from './dates.js';
 import { speak } from './speech.js';
 import { loadProgress } from './store.js';
@@ -27,9 +28,10 @@ function choicesFor(word, learned) {
 const GAMES = ['listen', 'match', 'spell'];
 
 // Review words with three small games, one question per word, rotating through the games.
-export function createWarmup(words) {
+export function createWarmup(words, { onComplete } = {}) {
   const root = el('section', { class: 'card warmup', 'aria-label': '暖身複習' });
   let index = 0;
+  let completed = false;
   const learned = Object.keys(loadProgress().review).filter((w) => WORD_BANK.has(w));
 
   function next() {
@@ -90,12 +92,16 @@ export function createWarmup(words) {
   function render() {
     if (index >= words.length) {
       root.replaceChildren(el('h2', {}, '暖身完成！'), el('p', {}, '你把舊單字都複習過了 🎉'));
+      if (!completed) {
+        completed = true;
+        onComplete?.();
+      }
       return;
     }
     const word = words[index];
     const game = GAMES[index % GAMES.length];
     const body = el('div', { class: 'question' });
-    const picture = el('div', { class: 'picture', role: 'img', 'aria-label': `${word} 的圖` }, WORD_BANK.get(word));
+    const picture = wordPictureElement(word, WORD_BANK.get(word), { role: 'img', 'aria-label': `${word} 的圖` });
     const title = el('p', { class: 'count' }, `第 ${index + 1} / ${words.length} 題`);
 
     if (game === 'listen') {
