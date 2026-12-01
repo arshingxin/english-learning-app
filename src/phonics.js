@@ -13,10 +13,6 @@ function wordCard(word, sounds, onDone) {
   for (const chunk of chunks) {
     letters.append(el('button', { class: 'letter', onclick: () => speak(soundOf(chunk)) }, chunk));
   }
-  const blend = async () => {
-    for (const chunk of chunks) await speak(soundOf(chunk));
-    await speak(word.text);
-  };
   const slowBlend = async () => {
     for (const chunk of chunks) await speak(soundOf(chunk), { slow: true });
     await speak(word.text, { slow: true });
@@ -26,7 +22,6 @@ function wordCard(word, sounds, onDone) {
     { class: 'word-card', 'data-testid': `word-${word.text}` },
     wordPictureElement(word.text, word.picture, { role: 'img', 'aria-label': `${word.text} 的圖` }),
     letters,
-    el('button', { class: 'btn small', onclick: blend }, '拼讀'),
     createRepeatCard({ text: word.text }, { onDone, onRetrySlow: slowBlend }),
   );
 }

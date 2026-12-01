@@ -1,3 +1,5 @@
+import { loadProgress } from './store.js';
+
 const Recognition = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 
 export function recognitionSupported() {
@@ -5,7 +7,11 @@ export function recognitionSupported() {
 }
 
 export const NORMAL_RATE = 1;
-export const SLOW_RATE = 0.6;
+export const SLOW_RATE = 0.45;
+
+export function getSpeechRates() {
+  return loadProgress().speech;
+}
 
 // Some engines (and embedded browsers) never report that speech finished, so we stop
 // waiting after roughly as long as the sentence should take to say.
@@ -39,7 +45,8 @@ export function speak(text, { slow = false } = {}) {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = slow ? SLOW_RATE : NORMAL_RATE;
+    const rates = getSpeechRates();
+    utterance.rate = slow ? rates.slowRate : rates.normalRate;
     const voice = pickVoice(synth.getVoices());
     if (voice) utterance.voice = voice;
     const timer = setTimeout(resolve, speakTimeoutMs(text, utterance.rate));

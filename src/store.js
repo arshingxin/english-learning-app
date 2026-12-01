@@ -7,12 +7,23 @@ import { COSTUMES } from '../data/rewards.js';
 const KEY = 'english-progress';
 
 export function defaultProgress() {
-  return { needsWork: [], completed: [], current: null, rewarded: [], stickers: [], streak: { count: 0, last: null }, review: {}, mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' } };
+  return {
+    needsWork: [],
+    completed: [],
+    current: null,
+    rewarded: [],
+    stickers: [],
+    streak: { count: 0, last: null },
+    review: {},
+    mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' },
+    speech: { normalRate: 1, slowRate: 0.45 },
+  };
 }
 
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
+const clampRate = (v, min, max, fallback) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(min, v)) * 100) / 100 : fallback);
 
 // Anything that comes from outside (browser storage, an imported backup) is untrusted:
 // keep what is well-formed and drop the rest, so a bad file can never break the app.
@@ -53,6 +64,8 @@ export function normalizeProgress(raw) {
     if (saved.stageIds.every((id) => allowed.includes(id))) current = { day: saved.day, stageIds: saved.stageIds, stageId: saved.stageId };
   }
 
+  const speech = raw.speech && typeof raw.speech === 'object' ? raw.speech : {};
+
   return {
     needsWork: strings(raw.needsWork),
     completed,
@@ -66,6 +79,10 @@ export function normalizeProgress(raw) {
       name: typeof mascot.name === 'string' ? mascot.name.trim().slice(0, 12) : '',
       costumes,
       background: typeof mascot.background === 'string' ? mascot.background : base.mascot.background,
+    },
+    speech: {
+      normalRate: clampRate(speech.normalRate, 0.6, 1.3, base.speech.normalRate),
+      slowRate: clampRate(speech.slowRate, 0.25, 0.8, base.speech.slowRate),
     },
   };
 }

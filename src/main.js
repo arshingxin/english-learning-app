@@ -76,14 +76,10 @@ function renderStatus() {
 function renderMascotScreen() {
   const stars = totalStars();
   const chosen = selectedMascot();
-  const option = (kind, item, selectedId, verb, onSelect) => {
+  const option = (kind, item, selectedId, onSelect) => {
     const locked = stars < item.cost;
     const active = item.id === selectedId;
-    const label = locked
-      ? `🔒 ${item.name} 需要 ${item.cost} ⭐`
-      : active
-        ? item.name
-        : `${verb} ${item.name}`;
+    const label = locked ? `🔒 ${item.name} 需要 ${item.cost} ⭐` : item.name;
     return el(
       'button',
       { class: active ? 'btn small' : 'btn small ghost', 'aria-pressed': String(active), ...(locked ? { disabled: '' } : {}), onclick: () => { (onSelect ?? (() => chooseMascot(kind, item.id)))(); render(); } },
@@ -105,7 +101,7 @@ function renderMascotScreen() {
           { class: noneActive ? 'btn small' : 'btn small ghost', 'aria-pressed': String(noneActive), onclick: () => { chooseCostume(cat.id, 'none'); render(); } },
           '不戴',
         ),
-        ...cat.items.map((item) => option('costume', item, selectedId, '換上', () => chooseCostume(cat.id, item.id))),
+        ...cat.items.map((item) => option('costume', item, selectedId, () => chooseCostume(cat.id, item.id))),
       ),
     );
   });
@@ -140,11 +136,11 @@ function renderMascotScreen() {
     petStage,
     nameRow,
     el('h2', {}, '夥伴'),
-    el('div', { class: 'options' }, ...CHARACTERS.map((c) => option('character', c, chosen.character.id, '選擇'))),
+    el('div', { class: 'options' }, ...CHARACTERS.map((c) => option('character', c, chosen.character.id))),
     el('h2', {}, '造型（不同分類可以一起戴喔！）'),
     ...costumeSections,
     el('h2', {}, '背景'),
-    el('div', { class: 'options' }, ...BACKGROUNDS.map((b) => option('background', b, chosen.background.id, '換成'))),
+    el('div', { class: 'options' }, ...BACKGROUNDS.map((b) => option('background', b, chosen.background.id))),
     el('h2', {}, '貼紙簿'),
     stickers,
     el('button', { class: 'btn big', onclick: goHome }, '回首頁'),

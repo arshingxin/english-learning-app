@@ -2,7 +2,7 @@ import { DAYS, UNITS } from '../data/curriculum.js';
 import { WORD_BANK } from './review.js';
 import { loadProgress, normalizeProgress, resetProgress, saveProgress } from './store.js';
 import { earnedStickers } from './rewards.js';
-import { hasEnglishVoice } from './speech.js';
+import { NORMAL_RATE, SLOW_RATE, hasEnglishVoice, speak } from './speech.js';
 import { localDate } from './dates.js';
 import { el } from './dom.js';
 
@@ -109,6 +109,47 @@ export function createParentScreen({ onBack }) {
     )];
   }
 
+  function speechSettingsSection(progress) {
+    const sample = 'Good morning! How are you today?';
+    const speedRow = (label, key, min, max, previewLabel, slow) => {
+      const valueEl = el('span', { class: 'speed-value' }, `${progress.speech[key].toFixed(2)}x`);
+      const slider = el('input', {
+        id: `speed-${key}`,
+        type: 'range',
+        min: String(min),
+        max: String(max),
+        step: '0.05',
+        value: String(progress.speech[key]),
+        oninput: () => {
+          const val = Number(slider.value);
+          valueEl.textContent = `${val.toFixed(2)}x`;
+          const latest = loadProgress();
+          saveProgress({ ...latest, speech: { ...latest.speech, [key]: val } });
+        },
+      });
+      return el(
+        'div',
+        { class: 'speed-row' },
+        el('label', { for: `speed-${key}` }, label),
+        slider,
+        valueEl,
+        el('button', { class: 'btn small ghost', onclick: () => speak(sample, { slow }) }, previewLabel),
+      );
+    };
+    const resetRates = () => {
+      const latest = loadProgress();
+      saveProgress({ ...latest, speech: { normalRate: NORMAL_RATE, slowRate: SLOW_RATE } });
+      render();
+    };
+    return section(
+      '語音速度設定',
+      el('p', {}, `試聽句子：「${sample}」`),
+      speedRow('正常速度', 'normalRate', 0.6, 1.3, '試聽正常速度', false),
+      speedRow('慢速播放', 'slowRate', 0.25, 0.8, '試聽慢速', true),
+      el('div', { class: 'options' }, el('button', { class: 'btn small ghost', onclick: resetRates }, '恢復預設')),
+    );
+  }
+
   function render() {
     const progress = loadProgress();
     const done = (d) => progress.completed.includes(d);
@@ -131,6 +172,7 @@ export function createParentScreen({ onBack }) {
     root.replaceChildren(
       el('h1', {}, '家長專區'),
       ...voiceWarning,
+      speechSettingsSection(progress),
       section('學習進度', list('每日完成狀況', DAYS.map((d) => `Day ${d.day} · ${done(d.day) ? '✅ 完成' : '⬜ 還沒學'}`))),
       ...UNITS.map((u) =>
         el('p', { class: 'chip', 'data-testid': `unit-${u.id}` }, `${u.title}：已完成 ${u.days.filter(done).length} / ${u.days.length} 天`),
