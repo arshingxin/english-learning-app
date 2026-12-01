@@ -127,12 +127,17 @@ function renderMascotScreen() {
     nameInput,
     el('button', { class: 'btn small', onclick: () => { renameMascot(nameInput.value); render(); } }, '取好了'),
   );
+  const petStage = el(
+    'div',
+    { class: 'pet-stage' },
+    mascotElement(chosen),
+    el('p', {}, `⭐ ${stars}`),
+  );
   return el(
     'section',
     { class: 'home' },
     el('h1', {}, `我的${chosen.displayName}`),
-    mascotElement(chosen),
-    el('p', {}, `⭐ ${stars}`),
+    petStage,
     nameRow,
     el('h2', {}, '夥伴'),
     el('div', { class: 'options' }, ...CHARACTERS.map((c) => option('character', c, chosen.character.id, '選擇'))),
