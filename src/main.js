@@ -8,7 +8,7 @@ import { createGate, createParentScreen } from './parent.js';
 import { warmupWords } from './review.js';
 import { localDate } from './dates.js';
 import { getCurrent, isDayComplete, saveCurrent } from './store.js';
-import { chooseCostume, chooseMascot, completeDay, earnedStickers, renameMascot, selectedMascot, streakView, totalStars } from './rewards.js';
+import { chooseCostume, chooseMascot, completeDay, earnedStickers, selectedMascot, streakView, totalStars } from './rewards.js';
 import { stopSpeaking } from './speech.js';
 import { BACKGROUNDS, CHARACTERS, COSTUME_CATEGORIES } from '../data/rewards.js';
 import { el } from './dom.js';
@@ -109,20 +109,6 @@ function renderMascotScreen() {
   for (const sticker of earnedStickers()) {
     stickers.append(el('li', {}, sticker.earned ? `${sticker.emoji} ${sticker.name}` : '❔ 還沒獲得'));
   }
-  const nameInput = el('input', {
-    id: 'pet-name',
-    maxlength: '12',
-    value: chosen.name,
-    placeholder: chosen.character.name,
-    onkeydown: (e) => { if (e.key === 'Enter') { renameMascot(nameInput.value); render(); } },
-  });
-  const nameRow = el(
-    'div',
-    { class: 'options' },
-    el('label', { for: 'pet-name' }, '寵物名字'),
-    nameInput,
-    el('button', { class: 'btn small', onclick: () => { renameMascot(nameInput.value); render(); } }, '取好了'),
-  );
   const petStage = el(
     'div',
     { class: 'pet-stage' },
@@ -134,7 +120,6 @@ function renderMascotScreen() {
     { class: 'home' },
     el('h1', {}, `我的${chosen.displayName}`),
     petStage,
-    nameRow,
     el('h2', {}, '夥伴'),
     el('div', { class: 'options' }, ...CHARACTERS.map((c) => option('character', c, chosen.character.id))),
     el('h2', {}, '造型（不同分類可以一起戴喔！）'),
