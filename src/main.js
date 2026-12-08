@@ -5,6 +5,7 @@ import { sceneElement, mascotElement } from './art.js';
 import { createPhonics } from './phonics.js';
 import { createWarmup } from './warmup.js';
 import { createGate, createParentScreen } from './parent.js';
+import { createWeeklyVocabScreen } from './weekly-vocab.js';
 import { warmupWords } from './review.js';
 import { localDate } from './dates.js';
 import { getCurrent, isDayComplete, saveCurrent } from './store.js';
@@ -54,6 +55,7 @@ function renderHome() {
   children.push(
     el('div', { class: 'options' },
       el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, `我的${selectedMascot().displayName}`),
+      el('button', { class: 'btn small ghost', onclick: () => goTo('weekly') }, '每週單字'),
       el('button', { class: 'btn small ghost', onclick: () => goTo('gate') }, '家長專區'),
     ),
   );
@@ -266,6 +268,7 @@ function render() {
     home: renderHome,
     lesson: renderLesson,
     mascot: renderMascotScreen,
+    weekly: () => createWeeklyVocabScreen({ onBack: goHome }),
     gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),
   };

@@ -147,3 +147,19 @@ h1, h2, p { margin: 0; }
 
 .map-box { width: 100%; text-align: center; }
 .map-box summary { cursor: pointer; font-weight: 700; padding: 8px; }
+
+.weekly-vocab { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.weekly-vocab > * { width: 100%; }
+.weekly-vocab h1 { text-align: center; }
+.weekly-vocab select { font-size: 1rem; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--accent); background: #fff; font-weight: 700; }
+.weekly-word-card { display: flex; flex-direction: column; gap: 10px; }
+.weekly-word-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.weekly-word { margin: 0; font-size: 1.6rem; color: var(--accent); }
+.weekly-example { border-top: 1px solid var(--soft); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.weekly-example .en { font-weight: 700; }
+.weekly-example .zh { color: #665; font-size: 0.95rem; }
+.weekly-quiz-setup, .weekly-quiz-card { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.weekly-quiz-card .weekly-example { align-items: center; width: 100%; }
+.weekly-quiz-card .slots { font-size: 2rem; font-weight: 800; letter-spacing: 6px; min-height: 2.4rem; }
+.weekly-wrong-item { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--soft); }
+.btn.wrong { background: #c94a4a; color: #fff; box-shadow: 0 3px 0 #942e2e; }

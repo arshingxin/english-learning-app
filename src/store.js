@@ -17,6 +17,7 @@ export function defaultProgress() {
     review: {},
     mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' },
     speech: { normalRate: 1, slowRate: 0.45 },
+    weeklyQuizCount: 10,
   };
 }
 
@@ -24,6 +25,7 @@ const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
 const clampRate = (v, min, max, fallback) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(min, v)) * 100) / 100 : fallback);
+const clampQuizCount = (v, fallback) => (Number.isInteger(v) ? Math.min(50, Math.max(1, v)) : fallback);
 
 // Anything that comes from outside (browser storage, an imported backup) is untrusted:
 // keep what is well-formed and drop the rest, so a bad file can never break the app.
@@ -84,6 +86,7 @@ export function normalizeProgress(raw) {
       normalRate: clampRate(speech.normalRate, 0.6, 1.3, base.speech.normalRate),
       slowRate: clampRate(speech.slowRate, 0.25, 0.8, base.speech.slowRate),
     },
+    weeklyQuizCount: clampQuizCount(raw.weeklyQuizCount, base.weeklyQuizCount),
   };
 }
 

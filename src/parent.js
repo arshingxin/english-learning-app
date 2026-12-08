@@ -150,6 +150,27 @@ export function createParentScreen({ onBack }) {
     );
   }
 
+  function weeklyQuizSettingsSection(progress) {
+    const countInput = el('input', {
+      id: 'weekly-quiz-count',
+      type: 'number',
+      min: '1',
+      max: '50',
+      value: String(progress.weeklyQuizCount),
+      oninput: () => {
+        const parsed = Number.parseInt(countInput.value, 10);
+        if (!Number.isInteger(parsed) || parsed < 1) return;
+        const clamped = Math.min(50, parsed);
+        const latest = loadProgress();
+        saveProgress({ ...latest, weeklyQuizCount: clamped });
+      },
+    });
+    return section(
+      '每週單字測驗設定',
+      el('div', { class: 'speed-row' }, el('label', { for: 'weekly-quiz-count' }, '每次抽題數量'), countInput, el('span', {}, '題（預設 10 題）')),
+    );
+  }
+
   function render() {
     const progress = loadProgress();
     const done = (d) => progress.completed.includes(d);
@@ -173,6 +194,7 @@ export function createParentScreen({ onBack }) {
       el('h1', {}, '家長專區'),
       ...voiceWarning,
       speechSettingsSection(progress),
+      weeklyQuizSettingsSection(progress),
       section('學習進度', list('每日完成狀況', DAYS.map((d) => `Day ${d.day} · ${done(d.day) ? '✅ 完成' : '⬜ 還沒學'}`))),
       ...UNITS.map((u) =>
         el('p', { class: 'chip', 'data-testid': `unit-${u.id}` }, `${u.title}：已完成 ${u.days.filter(done).length} / ${u.days.length} 天`),

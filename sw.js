@@ -1,7 +1,7 @@
 // Offline support. The whole app is cached as one versioned snapshot at install time
 // (all files or none) and served only from that snapshot, so the page can never mix
 // files from two releases. BUMP VERSION whenever any file listed below changes.
-const VERSION = 'v14';
+const VERSION = 'v17';
 const CACHE = `english-app-${VERSION}`;
 const ASSETS = [
   './',
@@ -21,9 +21,11 @@ const ASSETS = [
   './src/speech.js',
   './src/store.js',
   './src/warmup.js',
+  './src/weekly-vocab.js',
   './data/curriculum.js',
   './data/rewards.js',
   './data/sounds.js',
+  './data/weekly-vocab.js',
 ];
 
 self.addEventListener('install', (event) => {
