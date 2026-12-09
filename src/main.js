@@ -56,6 +56,7 @@ function renderHome() {
     el('div', { class: 'options' },
       el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, `我的${selectedMascot().displayName}`),
       el('button', { class: 'btn small ghost', onclick: () => goTo('weekly') }, '每週單字'),
+      el('button', { class: 'btn small ghost', onclick: () => goTo('mistakes') }, '常錯單字'),
       el('button', { class: 'btn small ghost', onclick: () => goTo('gate') }, '家長專區'),
     ),
   );
@@ -266,6 +267,7 @@ function render() {
     lesson: renderLesson,
     mascot: renderMascotScreen,
     weekly: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot') }),
+    mistakes: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot'), initialTab: 'mistakes' }),
     gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),
   };

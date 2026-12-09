@@ -1,5 +1,5 @@
 import { WEEKLY_VOCAB } from '../data/weekly-vocab.js';
-import { loadProgress } from './store.js';
+import { loadProgress, updateProgress } from './store.js';
 import { awardWeeklyQuizStars } from './rewards.js';
 import { speak } from './speech.js';
 import { el } from './dom.js';
@@ -30,9 +30,9 @@ function buildQuestions(count, mode, sourceWords) {
   });
 }
 
-export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
+export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'browse' }) {
   const root = el('section', { class: 'weekly-vocab' });
-  let tab = 'browse'; // 'browse' | 'quiz'
+  let tab = initialTab; // 'browse' | 'quiz' | 'mistakes'
   let selectedWeek = WEEKLY_VOCAB[0]?.week ?? '';
   let quizMode = 'mixed'; // 'mixed' | 'choice' | 'spell'
   let selectedWords = new Set(ALL_WORDS.map((w) => w.key));
@@ -90,15 +90,31 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
     ];
   }
 
+  function recordMistake(word) {
+    updateProgress((p) => {
+      if (!p.weeklyMistakes || typeof p.weeklyMistakes !== 'object') p.weeklyMistakes = {};
+      p.weeklyMistakes[word] = (p.weeklyMistakes[word] ?? 0) + 1;
+    });
+  }
+
+  function clearMistake(word) {
+    updateProgress((p) => {
+      if (p.weeklyMistakes) delete p.weeklyMistakes[word];
+    });
+    render();
+  }
+
   function activePool() {
     const picked = ALL_WORDS.filter((w) => selectedWords.has(w.key));
     return quizMode === 'spell' ? picked.filter(isSpellable) : picked;
   }
 
-  function startQuiz() {
+  function startQuiz(sourceItems = null) {
     const count = loadProgress().weeklyQuizCount;
-    const questions = buildQuestions(count, quizMode, ALL_WORDS.filter((w) => selectedWords.has(w.key)));
+    const pool = sourceItems ?? ALL_WORDS.filter((w) => selectedWords.has(w.key));
+    const questions = buildQuestions(count, quizMode, pool);
     if (!questions.length) return;
+    tab = 'quiz';
     quiz = { questions, index: 0, correct: 0, wrong: [], answered: false, picked: null, typedIndices: [], done: false };
     render();
     speak(questions[0].item.word);
@@ -185,7 +201,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
           modeBtn('choice', '只玩四選一'),
           modeBtn('spell', '只玩拼單字'),
         ),
-        el('button', { class: 'btn big', ...(poolSize === 0 ? { disabled: '' } : {}), onclick: startQuiz }, '開始測驗'),
+        el('button', { class: 'btn big', ...(poolSize === 0 ? { disabled: '' } : {}), onclick: () => startQuiz() }, '開始測驗'),
       ),
       el('section', { class: 'card weekly-scope', 'aria-label': '出題範圍' },
         el('div', { class: 'weekly-scope-top' },
@@ -228,7 +244,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
         ...wrongList,
         el('div', { class: 'options' },
           ...(onOpenMascot ? [el('button', { class: 'btn big', onclick: onOpenMascot }, '去裝飾寵物')] : []),
-          el('button', { class: 'btn small', onclick: startQuiz }, '再測一次'),
+          el('button', { class: 'btn small', onclick: () => startQuiz() }, '再測一次'),
           el('button', { class: 'btn small ghost', onclick: () => { quiz = null; render(); } }, '回測驗設定'),
         ),
       ),
@@ -267,7 +283,10 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
                 quiz.answered = true;
                 quiz.picked = opt.word;
                 if (isCorrect) quiz.correct += 1;
-                else quiz.wrong.push(q.item);
+                else {
+                  quiz.wrong.push(q.item);
+                  recordMistake(q.item.word);
+                }
                 render();
               },
             }, opt.word);
@@ -295,7 +314,10 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
                   quiz.answered = true;
                   const attempt = quiz.typedIndices.map((i) => q.tiles[i]).join('');
                   if (attempt.toLowerCase() === q.item.word.toLowerCase()) quiz.correct += 1;
-                  else quiz.wrong.push(q.item);
+                  else {
+                    quiz.wrong.push(q.item);
+                    recordMistake(q.item.word);
+                  }
                 }
                 render();
               },
@@ -325,6 +347,47 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
     ];
   }
 
+  function renderMistakes() {
+    const mistakes = loadProgress().weeklyMistakes ?? {};
+    const entries = Object.entries(mistakes)
+      .sort(([, a], [, b]) => b - a)
+      .map(([word, count]) => ({
+        count,
+        item: ALL_WORDS.find((w) => w.word === word) ?? { word, chinese: '', example1: '', trans1: '', example2: '', trans2: '' },
+      }));
+    if (!entries.length) {
+      return [
+        el('div', { class: 'card weekly-quiz-setup' },
+          el('h2', {}, '常錯單字'),
+          el('p', {}, '目前沒有常錯的單字，繼續保持喔！'),
+        ),
+      ];
+    }
+    return [
+      el('div', { class: 'card weekly-quiz-setup' },
+        el('h2', {}, `常錯單字（共 ${entries.length} 個）`),
+        el('button', { class: 'btn big', onclick: () => startQuiz(entries.map((e) => e.item)) }, '針對常錯單字測驗'),
+      ),
+      ...entries.map(({ item, count }) =>
+        el('div', { class: 'card weekly-word-card', 'data-testid': `mistake-${item.word}` },
+          el('div', { class: 'weekly-word-head' },
+            el('div', {},
+              el('h3', { class: 'weekly-word' }, item.word),
+              el('p', { class: 'translation' }, `${item.chinese} · 錯 ${count} 次`),
+            ),
+            el('div', { class: 'options' },
+              el('button', { class: 'btn small', onclick: () => speak(item.word) }, '聽一聽'),
+              el('button', { class: 'btn small ghost', onclick: () => speak(item.word, { slow: true }) }, '慢慢聽'),
+              el('button', { class: 'btn small ghost', onclick: () => clearMistake(item.word) }, '已學會'),
+            ),
+          ),
+          ...exampleBlock(item.example1, item.trans1),
+          ...exampleBlock(item.example2, item.trans2),
+        ),
+      ),
+    ];
+  }
+
   function render() {
     const tabBtn = (id, label) => el(
       'button',
@@ -337,17 +400,20 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
     );
     const content = tab === 'browse'
       ? renderBrowse()
-      : quiz?.done
-        ? renderQuizSummary()
-        : quiz
-          ? renderQuizQuestion()
-          : renderQuizSetup();
+      : tab === 'mistakes'
+        ? renderMistakes()
+        : quiz?.done
+          ? renderQuizSummary()
+          : quiz
+            ? renderQuizQuestion()
+            : renderQuizSetup();
 
     root.replaceChildren(
       el('h1', {}, '每週單字'),
       el('div', { class: 'options' },
         tabBtn('browse', '瀏覽單字'),
         tabBtn('quiz', '自我測驗'),
+        tabBtn('mistakes', '常錯單字'),
       ),
       ...content,
     );

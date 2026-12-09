@@ -19,6 +19,7 @@ export function defaultProgress() {
     speech: { normalRate: 1, slowRate: 0.45 },
     weeklyQuizCount: 10,
     weeklyStars: 0,
+    weeklyMistakes: {},
   };
 }
 
@@ -69,6 +70,13 @@ export function normalizeProgress(raw) {
 
   const speech = raw.speech && typeof raw.speech === 'object' ? raw.speech : {};
 
+  const weeklyMistakes = {};
+  if (raw.weeklyMistakes && typeof raw.weeklyMistakes === 'object' && !Array.isArray(raw.weeklyMistakes)) {
+    for (const [word, count] of Object.entries(raw.weeklyMistakes)) {
+      if (typeof word === 'string' && isCount(count) && count > 0) weeklyMistakes[word] = count;
+    }
+  }
+
   return {
     needsWork: strings(raw.needsWork),
     completed,
@@ -89,6 +97,7 @@ export function normalizeProgress(raw) {
     },
     weeklyQuizCount: clampQuizCount(raw.weeklyQuizCount, base.weeklyQuizCount),
     weeklyStars: isCount(raw.weeklyStars) ? raw.weeklyStars : 0,
+    weeklyMistakes,
   };
 }
 
