@@ -31,7 +31,6 @@ export function createGate({ onPass, onBack }) {
     input,
     message,
     el('button', { class: 'btn big', onclick: submit }, '進入'),
-    el('button', { class: 'btn small ghost', onclick: onBack }, '回首頁'),
   );
 }
 
@@ -214,7 +213,6 @@ export function createParentScreen({ onBack }) {
         ...(notice ? [el('p', { class: 'feedback', role: 'status' }, notice)] : []),
       ),
       section('隱私說明', el('p', {}, '孩子的學習紀錄只存在這台裝置的瀏覽器裡，不會上傳。口說練習使用的語音辨識，可能由瀏覽器的提供者（例如 Chrome 背後的 Google）處理聲音，教材本身不會錄音或保存聲音。')),
-      el('button', { class: 'btn big', onclick: onBack }, '回首頁'),
     );
   }
 

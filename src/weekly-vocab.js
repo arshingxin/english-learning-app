@@ -286,7 +286,6 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
         tabBtn('quiz', '自我測驗'),
       ),
       ...content,
-      el('button', { class: 'btn big ghost', onclick: onBack }, '回首頁'),
     );
   }
 

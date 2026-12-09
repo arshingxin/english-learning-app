@@ -130,11 +130,10 @@ function renderMascotScreen() {
     el('div', { class: 'options' }, ...BACKGROUNDS.map((b) => option('background', b, chosen.background.id))),
     el('h2', {}, '貼紙簿'),
     stickers,
-    el('button', { class: 'btn big', onclick: goHome }, '回首頁'),
   );
 }
 
-function renderProgress(showHome) {
+function renderProgress() {
   const total = state.stages.length;
   const stage = state.stages[state.stageIndex];
   const dots = el('div', { class: 'dots', 'aria-hidden': 'true' });
@@ -144,7 +143,6 @@ function renderProgress(showHome) {
     { class: 'progress' },
     el('span', { role: 'status', 'aria-label': '進度' }, `第 ${state.stageIndex + 1} / ${total} 段：${stage.title}`),
     dots,
-    ...(showHome ? [el('button', { class: 'btn small ghost progress-home', onclick: goHome }, '回首頁')] : []),
   );
 }
 
@@ -197,9 +195,8 @@ function renderLesson() {
     return el(
       'section',
       { class: 'stage' },
-      renderProgress(false),
+      renderProgress(),
       renderStageBody(() => {}),
-      el('button', { class: 'btn big', onclick: goHome }, '回首頁'),
     );
   }
   const hint = el('p', { class: 'feedback stage-hint', role: 'status' }, '完成上面的練習就可以按「下一步」喔！');
@@ -211,7 +208,7 @@ function renderLesson() {
   return el(
     'section',
     { class: 'stage' },
-    renderProgress(true),
+    renderProgress(),
     renderStageBody(unlockNext),
     hint,
     nextBtn,
@@ -272,7 +269,12 @@ function render() {
     gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),
   };
-  root.replaceChildren(screens[state.screen]());
+  const nodes = [];
+  if (state.screen !== 'home') {
+    nodes.push(el('header', { class: 'top-nav' }, el('button', { class: 'btn small ghost', onclick: goHome }, '回首頁')));
+  }
+  nodes.push(screens[state.screen]());
+  root.replaceChildren(...nodes);
 }
 
 render();
