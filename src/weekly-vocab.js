@@ -5,7 +5,6 @@ import { speak } from './speech.js';
 import { el } from './dom.js';
 
 const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words);
-const SPELLABLE_WORDS = ALL_WORDS.filter((w) => !/\s/.test(w.word));
 
 function shuffle(items) {
   const arr = [...items];
@@ -16,8 +15,8 @@ function shuffle(items) {
   return arr;
 }
 
-function buildQuestions(count, mode) {
-  const pool = mode === 'spell' ? SPELLABLE_WORDS : ALL_WORDS;
+function buildQuestions(count, mode, sourceWords) {
+  const pool = mode === 'spell' ? sourceWords.filter((w) => !/\s/.test(w.word)) : sourceWords;
   const chosen = shuffle(pool).slice(0, Math.min(count, pool.length));
   return chosen.map((item, idx) => {
     const canSpell = !/\s/.test(item.word);
@@ -35,6 +34,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
   let tab = 'browse'; // 'browse' | 'quiz'
   let selectedWeek = WEEKLY_VOCAB[0]?.week ?? '';
   let quizMode = 'mixed'; // 'mixed' | 'choice' | 'spell'
+  let selectedWords = new Set(ALL_WORDS.map((w) => w.word));
   let quiz = null;
 
   function exampleBlock(text, trans) {
@@ -89,9 +89,15 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
     ];
   }
 
+  function activePool() {
+    const picked = ALL_WORDS.filter((w) => selectedWords.has(w.word));
+    return quizMode === 'spell' ? picked.filter((w) => !/\s/.test(w.word)) : picked;
+  }
+
   function startQuiz() {
     const count = loadProgress().weeklyQuizCount;
-    const questions = buildQuestions(count, quizMode);
+    const questions = buildQuestions(count, quizMode, ALL_WORDS.filter((w) => selectedWords.has(w.word)));
+    if (!questions.length) return;
     quiz = { questions, index: 0, correct: 0, wrong: [], answered: false, picked: null, typedIndices: [], done: false };
     render();
     speak(questions[0].item.word);
@@ -114,6 +120,8 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
 
   function renderQuizSetup() {
     const count = loadProgress().weeklyQuizCount;
+    const poolSize = activePool().length;
+    const actualCount = Math.min(count, poolSize);
     const modeBtn = (id, label) => el(
       'button',
       {
@@ -123,16 +131,69 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
       },
       label,
     );
+    const weekBlocks = WEEKLY_VOCAB.map((w) => {
+      const checkedCount = w.words.filter((item) => selectedWords.has(item.word)).length;
+      const allChecked = checkedCount === w.words.length;
+      const weekCheck = el('input', {
+        type: 'checkbox',
+        'aria-label': w.week,
+        ...(allChecked ? { checked: '' } : {}),
+        onchange: () => {
+          for (const item of w.words) {
+            if (weekCheck.checked) selectedWords.add(item.word);
+            else selectedWords.delete(item.word);
+          }
+          render();
+        },
+      });
+      weekCheck.indeterminate = checkedCount > 0 && !allChecked;
+      return el(
+        'div',
+        { class: 'weekly-scope-week' },
+        el('div', { class: 'weekly-scope-week-head' },
+          el('label', { class: 'scope-week-label' }, weekCheck, ` ${w.week}`),
+          el('span', { class: 'scope-count' }, `（${checkedCount} / ${w.words.length} 字）`),
+        ),
+        el('div', { class: 'weekly-scope-words' },
+          ...w.words.map((item) =>
+            el('label', { class: 'scope-word' },
+              el('input', {
+                type: 'checkbox',
+                ...(selectedWords.has(item.word) ? { checked: '' } : {}),
+                onchange: (e) => {
+                  if (e.target.checked) selectedWords.add(item.word);
+                  else selectedWords.delete(item.word);
+                  render();
+                },
+              }),
+              ` ${item.word} `,
+              el('span', { class: 'scope-zh' }, item.chinese),
+            ),
+          ),
+        ),
+      );
+    });
     return [
       el('div', { class: 'card weekly-quiz-setup' },
         el('h2', {}, '隨機自我測驗'),
-        el('p', {}, `從所有學過的 ${ALL_WORDS.length} 個單字隨機抽題，共 ${count} 題（可在家長專區調整題數）。`),
+        el('p', {}, `從勾選的單字中隨機抽題，共 ${actualCount} 題（家長專區設定最多 ${count} 題）。`),
         el('div', { class: 'options' },
           modeBtn('mixed', '混合出題'),
           modeBtn('choice', '只玩四選一'),
           modeBtn('spell', '只玩拼單字'),
         ),
-        el('button', { class: 'btn big', onclick: startQuiz }, '開始測驗'),
+        el('button', { class: 'btn big', ...(poolSize === 0 ? { disabled: '' } : {}), onclick: startQuiz }, '開始測驗'),
+      ),
+      el('section', { class: 'card weekly-scope', 'aria-label': '出題範圍' },
+        el('div', { class: 'weekly-scope-top' },
+          el('h3', {}, '出題範圍'),
+          el('span', {}, `已選 ${selectedWords.size} / ${ALL_WORDS.length} 個單字`),
+          el('div', { class: 'options' },
+            el('button', { class: 'btn small ghost', onclick: () => { selectedWords = new Set(ALL_WORDS.map((w) => w.word)); render(); } }, '全選'),
+            el('button', { class: 'btn small ghost', onclick: () => { selectedWords = new Set(); render(); } }, '全不選'),
+          ),
+        ),
+        ...weekBlocks,
       ),
     ];
   }

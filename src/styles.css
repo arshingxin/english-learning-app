@@ -163,3 +163,13 @@ h1, h2, p { margin: 0; }
 .weekly-quiz-card .slots { font-size: 2rem; font-weight: 800; letter-spacing: 6px; min-height: 2.4rem; }
 .weekly-wrong-item { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--soft); }
 .btn.wrong { background: #c94a4a; color: #fff; box-shadow: 0 3px 0 #942e2e; }
+.weekly-scope { display: flex; flex-direction: column; gap: 12px; }
+.weekly-scope-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.weekly-scope-top h3 { margin: 0; }
+.weekly-scope-week { border-top: 1px solid var(--soft); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.weekly-scope-week-head { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.scope-week-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.scope-count { color: #7a6a5a; font-size: 0.9rem; }
+.weekly-scope-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.scope-word { display: inline-flex; align-items: center; gap: 4px; background: var(--bg); border: 1.5px solid var(--soft); border-radius: 999px; padding: 4px 10px; font-size: 0.9rem; cursor: pointer; }
+.scope-zh { color: #7a6a5a; font-size: 0.85rem; }
