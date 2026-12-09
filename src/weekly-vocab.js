@@ -4,7 +4,8 @@ import { awardWeeklyQuizStars } from './rewards.js';
 import { speak } from './speech.js';
 import { el } from './dom.js';
 
-const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words);
+const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words.map((item) => ({ ...item, key: `${w.week}::${item.word}` })));
+const isSpellable = (item) => /^[a-zA-Z]+$/.test(item.word);
 
 function shuffle(items) {
   const arr = [...items];
@@ -16,10 +17,10 @@ function shuffle(items) {
 }
 
 function buildQuestions(count, mode, sourceWords) {
-  const pool = mode === 'spell' ? sourceWords.filter((w) => !/\s/.test(w.word)) : sourceWords;
+  const pool = mode === 'spell' ? sourceWords.filter(isSpellable) : sourceWords;
   const chosen = shuffle(pool).slice(0, Math.min(count, pool.length));
   return chosen.map((item, idx) => {
-    const canSpell = !/\s/.test(item.word);
+    const canSpell = isSpellable(item);
     const type = mode === 'choice' ? 'choice' : mode === 'spell' ? 'spell' : (idx % 2 === 1 && canSpell ? 'spell' : 'choice');
     if (type === 'spell') {
       return { type: 'spell', item, tiles: shuffle([...item.word]) };
@@ -34,7 +35,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
   let tab = 'browse'; // 'browse' | 'quiz'
   let selectedWeek = WEEKLY_VOCAB[0]?.week ?? '';
   let quizMode = 'mixed'; // 'mixed' | 'choice' | 'spell'
-  let selectedWords = new Set(ALL_WORDS.map((w) => w.word));
+  let selectedWords = new Set(ALL_WORDS.map((w) => w.key));
   let quiz = null;
 
   function exampleBlock(text, trans) {
@@ -90,13 +91,13 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
   }
 
   function activePool() {
-    const picked = ALL_WORDS.filter((w) => selectedWords.has(w.word));
-    return quizMode === 'spell' ? picked.filter((w) => !/\s/.test(w.word)) : picked;
+    const picked = ALL_WORDS.filter((w) => selectedWords.has(w.key));
+    return quizMode === 'spell' ? picked.filter(isSpellable) : picked;
   }
 
   function startQuiz() {
     const count = loadProgress().weeklyQuizCount;
-    const questions = buildQuestions(count, quizMode, ALL_WORDS.filter((w) => selectedWords.has(w.word)));
+    const questions = buildQuestions(count, quizMode, ALL_WORDS.filter((w) => selectedWords.has(w.key)));
     if (!questions.length) return;
     quiz = { questions, index: 0, correct: 0, wrong: [], answered: false, picked: null, typedIndices: [], done: false };
     render();
@@ -132,7 +133,8 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
       label,
     );
     const weekBlocks = WEEKLY_VOCAB.map((w) => {
-      const checkedCount = w.words.filter((item) => selectedWords.has(item.word)).length;
+      const keyOf = (item) => `${w.week}::${item.word}`;
+      const checkedCount = w.words.filter((item) => selectedWords.has(keyOf(item))).length;
       const allChecked = checkedCount === w.words.length;
       const weekCheck = el('input', {
         type: 'checkbox',
@@ -140,8 +142,8 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
         ...(allChecked ? { checked: '' } : {}),
         onchange: () => {
           for (const item of w.words) {
-            if (weekCheck.checked) selectedWords.add(item.word);
-            else selectedWords.delete(item.word);
+            if (weekCheck.checked) selectedWords.add(keyOf(item));
+            else selectedWords.delete(keyOf(item));
           }
           render();
         },
@@ -155,21 +157,22 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
           el('span', { class: 'scope-count' }, `（${checkedCount} / ${w.words.length} 字）`),
         ),
         el('div', { class: 'weekly-scope-words' },
-          ...w.words.map((item) =>
-            el('label', { class: 'scope-word' },
+          ...w.words.map((item) => {
+            const k = keyOf(item);
+            return el('label', { class: 'scope-word' },
               el('input', {
                 type: 'checkbox',
-                ...(selectedWords.has(item.word) ? { checked: '' } : {}),
+                ...(selectedWords.has(k) ? { checked: '' } : {}),
                 onchange: (e) => {
-                  if (e.target.checked) selectedWords.add(item.word);
-                  else selectedWords.delete(item.word);
+                  if (e.target.checked) selectedWords.add(k);
+                  else selectedWords.delete(k);
                   render();
                 },
               }),
               ` ${item.word} `,
               el('span', { class: 'scope-zh' }, item.chinese),
-            ),
-          ),
+            );
+          }),
         ),
       );
     });
@@ -189,7 +192,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
           el('h3', {}, '出題範圍'),
           el('span', {}, `已選 ${selectedWords.size} / ${ALL_WORDS.length} 個單字`),
           el('div', { class: 'options' },
-            el('button', { class: 'btn small ghost', onclick: () => { selectedWords = new Set(ALL_WORDS.map((w) => w.word)); render(); } }, '全選'),
+            el('button', { class: 'btn small ghost', onclick: () => { selectedWords = new Set(ALL_WORDS.map((w) => w.key)); render(); } }, '全選'),
             el('button', { class: 'btn small ghost', onclick: () => { selectedWords = new Set(); render(); } }, '全不選'),
           ),
         ),

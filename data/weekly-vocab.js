@@ -1,4 +1,4 @@
-// Weekly Basic vocabulary (14 weeks, 137 entries) imported from Sandy's Enlighten English.
+// Weekly Basic vocabulary + School Midterm & Final word/sentence lists.
 export const WEEKLY_VOCAB = [
   {
     "week": "2026-12-03",
@@ -1163,6 +1163,1256 @@ export const WEEKLY_VOCAB = [
         "trans1": "我和朋友一起玩。",
         "example2": "I play with my dog.",
         "trans2": "我和我的狗玩耍。"
+      }
+    ]
+  },
+  {
+    "week": "學校期中 (Midterm)",
+    "words": [
+      {
+        "word": "one",
+        "chinese": "一",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "two",
+        "chinese": "二",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "three",
+        "chinese": "三",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "four",
+        "chinese": "四",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "five",
+        "chinese": "五",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ant",
+        "chinese": "螞蟻",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "apple",
+        "chinese": "蘋果",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "bed",
+        "chinese": "床",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "bag",
+        "chinese": "袋子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "cat",
+        "chinese": "貓",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "cab",
+        "chinese": "計程車",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "duck",
+        "chinese": "鴨子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "dad",
+        "chinese": "爸爸",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "egg",
+        "chinese": "蛋",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "elephant",
+        "chinese": "大象",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm Boka. What's your name?",
+        "chinese": "我是Boka。你叫什麼名字?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "My name is Kevin.",
+        "chinese": "我的名字是Kevin。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Hello! I'm Amy.",
+        "chinese": "哈囉!我是Amy。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Hi! I'm Jello.",
+        "chinese": "嗨! 我是Jello。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "six",
+        "chinese": "六",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "seven",
+        "chinese": "七",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "eight",
+        "chinese": "八",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "nine",
+        "chinese": "九",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ten",
+        "chinese": "十",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "how old",
+        "chinese": "幾歲",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "are",
+        "chinese": "是",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "you",
+        "chinese": "你",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I",
+        "chinese": "我",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "am",
+        "chinese": "是",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "years old",
+        "chinese": "歲(複數)",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "fish",
+        "chinese": "魚",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "fan",
+        "chinese": "風扇",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "goat",
+        "chinese": "山羊",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "gap",
+        "chinese": "縫隙",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "hat",
+        "chinese": "帽子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ham",
+        "chinese": "火腿",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ink",
+        "chinese": "墨水",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "igloo",
+        "chinese": "冰屋",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "jam",
+        "chinese": "果醬",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "jet",
+        "chinese": "噴射機",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "How old are you?",
+        "chinese": "你幾歲?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm nine.",
+        "chinese": "我九歲。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm nine years old.",
+        "chinese": "我九歲。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Happy birthday, Boka!",
+        "chinese": "Boka，生日快樂!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Thank you.",
+        "chinese": "謝謝你。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "You're welcome.",
+        "chinese": "不客氣。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "How old are you, Boka?",
+        "chinese": "Boka，你幾歲呢?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm one.",
+        "chinese": "我一歲。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm eight years old.",
+        "chinese": "我八歲。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "This is for you.",
+        "chinese": "這是給你的。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "angry",
+        "chinese": "生氣的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "happy",
+        "chinese": "快樂的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "sad",
+        "chinese": "難過的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "hungry",
+        "chinese": "飢餓的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "thirsty",
+        "chinese": "口渴的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "yes",
+        "chinese": "是的",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "no",
+        "chinese": "不 ; 不是",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "not",
+        "chinese": "不是",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "key",
+        "chinese": "鑰匙",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "kid",
+        "chinese": "小孩",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "lion",
+        "chinese": "獅子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "leg",
+        "chinese": "腿",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "monkey",
+        "chinese": "猴子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "mop",
+        "chinese": "拖把",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "nod",
+        "chinese": "點頭",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "net",
+        "chinese": "網子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "octopus",
+        "chinese": "章魚",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ox",
+        "chinese": "公牛",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Are you OK?",
+        "chinese": "你還好嗎?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm fine.",
+        "chinese": "我沒事。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Are you hungry?",
+        "chinese": "你肚子餓嗎?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Yes, I am.",
+        "chinese": "是的，我肚子餓／口渴。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "No, I'm not.",
+        "chinese": "不，我肚子不餓。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Here you are.",
+        "chinese": "這給你。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Are you thirsty?",
+        "chinese": "你口渴嗎?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Oops!",
+        "chinese": "哎呀!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm hungry and thirsty. I'm sad.",
+        "chinese": "我又餓又渴。我好難過。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Drink it.",
+        "chinese": "喝下它。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Five, four, three, two, one!",
+        "chinese": "五、四、三、二、一!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Phew!",
+        "chinese": "呼!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      }
+    ]
+  },
+  {
+    "week": "學校期末 (Final)",
+    "words": [
+      {
+        "word": "ball",
+        "chinese": "皮球",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "car",
+        "chinese": "車",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "doll",
+        "chinese": "洋娃娃",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "kite",
+        "chinese": "風箏",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "robot",
+        "chinese": "機器人",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "yo-yo",
+        "chinese": "溜溜球",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "a",
+        "chinese": "一個",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "what",
+        "chinese": "什麼",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "this",
+        "chinese": "這個",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "that",
+        "chinese": "那個",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "it",
+        "chinese": "它",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "is",
+        "chinese": "是",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "pig",
+        "chinese": "豬",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "pan",
+        "chinese": "平底鍋",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "queen",
+        "chinese": "皇后",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "quiz",
+        "chinese": "小考 ; 測驗",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "rabbit",
+        "chinese": "兔子",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "red",
+        "chinese": "紅色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "seven",
+        "chinese": "七",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "sun",
+        "chinese": "太陽",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "top",
+        "chinese": "陀螺",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "ten",
+        "chinese": "十",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Good morning!",
+        "chinese": "早安!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "What's this?",
+        "chinese": "這個是什麼?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's a ball.",
+        "chinese": "它是一顆球。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Cool!",
+        "chinese": "酷!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "What's that?",
+        "chinese": "那個是什麼?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's a car.",
+        "chinese": "它是一輛車。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Look!",
+        "chinese": "看!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Come here.",
+        "chinese": "過來這裡。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Wow! It's a robot!",
+        "chinese": "哇! 它是一個機器人!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Oops! I'm sorry.",
+        "chinese": "哎呀! 對不起。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's a kite.",
+        "chinese": "它是一只風箏。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's a robot.",
+        "chinese": "它是一個機器人。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "I'm sorry.",
+        "chinese": "對不起。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "blue",
+        "chinese": "藍色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "green",
+        "chinese": "綠色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "pink",
+        "chinese": "粉紅色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "purple",
+        "chinese": "紫色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "yellow",
+        "chinese": "黃色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "color",
+        "chinese": "顏色",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "umbrella",
+        "chinese": "雨傘",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "up",
+        "chinese": "向上",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "vest",
+        "chinese": "背心",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "van",
+        "chinese": "廂型車",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "watch",
+        "chinese": "手錶",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "wig",
+        "chinese": "假髮",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "six",
+        "chinese": "六",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "fox",
+        "chinese": "狐狸",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "zoo",
+        "chinese": "動物園",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "zip",
+        "chinese": "拉拉鍊",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Ouch!",
+        "chinese": "哎呀!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Uh-oh!",
+        "chinese": "糟了!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Please get a ball, Boka!",
+        "chinese": "請拿一顆球，Boka!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "What color is it?",
+        "chinese": "是什麼顏色?",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's yellow.",
+        "chinese": "是黃色。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Please get a kite, Kevin!",
+        "chinese": "請拿一只風箏，Kevin!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's green.",
+        "chinese": "是綠色。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Try again.",
+        "chinese": "再試一次。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Ok.",
+        "chinese": "好。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Great!",
+        "chinese": "太棒了!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Good job, everyone!",
+        "chinese": "各位，做得好!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "It's red.",
+        "chinese": "是紅色。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Good job!",
+        "chinese": "做得好!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Christmas tree",
+        "chinese": "耶誕樹",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Santa Claus",
+        "chinese": "耶誕老人",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "snowman",
+        "chinese": "雪人",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "star",
+        "chinese": "星星",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "stocking",
+        "chinese": "長筒襪",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Christmas time. Happy time.",
+        "chinese": "耶誕時光。歡樂時光。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Wow, Santa Claus!",
+        "chinese": "哇，耶誕老公公!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Merry Christmas!",
+        "chinese": "耶誕快樂!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Thank you.",
+        "chinese": "謝謝你。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Wow, Father Christmas!",
+        "chinese": "哇，耶誕老公公!",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
+      },
+      {
+        "word": "Thank you, Santa Claus.",
+        "chinese": "謝謝你，耶誕老公公。",
+        "example1": "",
+        "trans1": "",
+        "example2": "",
+        "trans2": ""
       }
     ]
   }
