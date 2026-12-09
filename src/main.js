@@ -268,7 +268,7 @@ function render() {
     home: renderHome,
     lesson: renderLesson,
     mascot: renderMascotScreen,
-    weekly: () => createWeeklyVocabScreen({ onBack: goHome }),
+    weekly: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot') }),
     gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),
   };

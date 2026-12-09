@@ -1,5 +1,6 @@
 import { WEEKLY_VOCAB } from '../data/weekly-vocab.js';
 import { loadProgress } from './store.js';
+import { awardWeeklyQuizStars } from './rewards.js';
 import { speak } from './speech.js';
 import { el } from './dom.js';
 
@@ -29,7 +30,7 @@ function buildQuestions(count, mode) {
   });
 }
 
-export function createWeeklyVocabScreen({ onBack }) {
+export function createWeeklyVocabScreen({ onBack, onOpenMascot }) {
   const root = el('section', { class: 'weekly-vocab' });
   let tab = 'browse'; // 'browse' | 'quiz'
   let selectedWeek = WEEKLY_VOCAB[0]?.week ?? '';
@@ -99,6 +100,7 @@ export function createWeeklyVocabScreen({ onBack }) {
   function advanceQuiz() {
     if (quiz.index + 1 >= quiz.questions.length) {
       quiz.done = true;
+      quiz.reward = awardWeeklyQuizStars(quiz.correct);
       render();
       return;
     }
@@ -147,13 +149,22 @@ export function createWeeklyVocabScreen({ onBack }) {
           ),
         ]
       : [el('p', { class: 'feedback ok' }, '全部答對，太厲害了！')];
+    const reward = quiz.reward ?? { earned: 0, total: 0, unlocked: [] };
+    const rewardNodes = [
+      el('p', { class: 'reward' }, `獲得 ⭐ ${reward.earned} 顆星星（目前共有 ⭐ ${reward.total} 顆）`),
+      ...(reward.unlocked.length
+        ? [el('p', { class: 'feedback ok' }, `🎁 解鎖新禮物：${reward.unlocked.join('、')}`)]
+        : []),
+    ];
     return [
       el('div', { class: 'card weekly-quiz-setup' },
         el('h2', {}, '測驗完成！'),
         el('p', { class: 'chip' }, `答對 ${quiz.correct} / ${quiz.questions.length} 題`),
+        ...rewardNodes,
         ...wrongList,
         el('div', { class: 'options' },
-          el('button', { class: 'btn big', onclick: startQuiz }, '再測一次'),
+          ...(onOpenMascot ? [el('button', { class: 'btn big', onclick: onOpenMascot }, '去裝飾寵物')] : []),
+          el('button', { class: 'btn small', onclick: startQuiz }, '再測一次'),
           el('button', { class: 'btn small ghost', onclick: () => { quiz = null; render(); } }, '回測驗設定'),
         ),
       ),

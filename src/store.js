@@ -18,6 +18,7 @@ export function defaultProgress() {
     mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' },
     speech: { normalRate: 1, slowRate: 0.45 },
     weeklyQuizCount: 10,
+    weeklyStars: 0,
   };
 }
 
@@ -87,6 +88,7 @@ export function normalizeProgress(raw) {
       slowRate: clampRate(speech.slowRate, 0.25, 0.8, base.speech.slowRate),
     },
     weeklyQuizCount: clampQuizCount(raw.weeklyQuizCount, base.weeklyQuizCount),
+    weeklyStars: isCount(raw.weeklyStars) ? raw.weeklyStars : 0,
   };
 }
 

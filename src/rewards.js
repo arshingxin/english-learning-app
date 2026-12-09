@@ -1,12 +1,26 @@
-import { CHARACTERS, COSTUME_CATEGORIES, BACKGROUNDS, BONUS_STICKERS, DAILY_STARS } from '../data/rewards.js';
+import { CHARACTERS, COSTUME_CATEGORIES, COSTUMES, BACKGROUNDS, BONUS_STICKERS, DAILY_STARS } from '../data/rewards.js';
 import { UNITS } from '../data/curriculum.js';
 import { loadProgress, updateProgress } from './store.js';
 import { daysBetween, localDate } from './dates.js';
 import { scheduleWords } from './review.js';
 
+function computeStars(p) {
+  return p.rewarded.length + DAILY_STARS * p.completed.length + (p.weeklyStars ?? 0);
+}
+
+function awardBonusStickers(p, stars) {
+  const earned = [];
+  for (const bonus of BONUS_STICKERS) {
+    if (bonus.check(p, stars) && !p.stickers.includes(bonus.id)) {
+      p.stickers.push(bonus.id);
+      earned.push(bonus);
+    }
+  }
+  return earned;
+}
+
 export function totalStars() {
-  const p = loadProgress();
-  return p.rewarded.length + DAILY_STARS * p.completed.length;
+  return computeStars(loadProgress());
 }
 
 // One missed day only pauses the streak; a longer gap starts it over.
@@ -46,15 +60,25 @@ export function completeDay(day, now = new Date()) {
         result.stickers.push(unit.sticker);
       }
     }
-    const stars = p.rewarded.length + DAILY_STARS * p.completed.length;
-    for (const bonus of BONUS_STICKERS) {
-      if (bonus.check(p, stars) && !p.stickers.includes(bonus.id)) {
-        p.stickers.push(bonus.id);
-        result.stickers.push(bonus);
-      }
-    }
+    result.stickers.push(...awardBonusStickers(p, computeStars(p)));
   });
   return result;
+}
+
+export function awardWeeklyQuizStars(correctCount) {
+  const earned = Math.max(0, Math.floor(correctCount));
+  let total = 0;
+  let unlocked = [];
+  updateProgress((p) => {
+    const before = computeStars(p);
+    p.weeklyStars = (p.weeklyStars ?? 0) + earned;
+    total = computeStars(p);
+    awardBonusStickers(p, total);
+    unlocked = [...COSTUMES, ...BACKGROUNDS]
+      .filter((item) => item.cost > before && item.cost <= total)
+      .map((item) => item.name);
+  });
+  return { earned, total, unlocked };
 }
 
 export function earnedStickers() {
