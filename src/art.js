@@ -378,6 +378,25 @@ export function wordPictureElement(word, fallbackEmoji, attrs = {}) {
   return div;
 }
 
+const ROLE_THEMES = {
+  'game-alpha': { bg: '#d0ebff', ring: '#49c5e0', badge: '<circle cx="162" cy="40" r="24" fill="#1b5e75"/><text x="162" y="49" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle" font-family="system-ui, sans-serif">A</text>' },
+  'game-memory': { bg: '#d3f9d8', ring: '#51cf66', badge: '<circle cx="162" cy="40" r="24" fill="#2b7a3d"/><polygon points="165,22 151,42 162,42 158,58 174,36 163,36" fill="#ffe066"/>' },
+  'util-harvest': { bg: '#fff3bf', ring: '#fcc419', badge: '<circle cx="162" cy="40" r="24" fill="#e67700"/><rect x="148" y="34" width="28" height="16" rx="4" fill="#fff9db"/><circle cx="162" cy="32" r="5" fill="#ff6b6b"/>' },
+  'util-water': { bg: '#e7f5ff', ring: '#339af0', badge: '<circle cx="162" cy="40" r="24" fill="#1864ab"/><path d="M162 24c7 9 11 14 11 18a11 11 0 0 1-22 0c0-4 4-9 11-18z" fill="#a5d8ff"/>' },
+  'util-seed': { bg: '#ffe8cc', ring: '#ff922b', badge: '<circle cx="162" cy="40" r="24" fill="#d9480f"/><path d="M162 54v-16M162 42c-9-7-15-1-6 4M162 40c9-7 15-1 6 4" stroke="#8ce99a" stroke-width="4" fill="none" stroke-linecap="round"/>' },
+};
+
+export function shopPetElement(roleId, characterId, label) {
+  const div = document.createElement('div');
+  div.className = 'shop-turtle-art';
+  div.setAttribute('role', 'img');
+  div.setAttribute('aria-label', label);
+  const theme = ROLE_THEMES[roleId] ?? ROLE_THEMES['game-alpha'];
+  const charSvg = characters[characterId] ?? characters.dog;
+  div.innerHTML = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect width="200" height="200" rx="36" fill="${theme.bg}" stroke="${theme.ring}" stroke-width="6"/>${charSvg}${theme.badge}</svg>`;
+  return div;
+}
+
 // label: spoken description for screen readers (and tests).
 export function mascotElement({ character = { id: 'dog', name: '小狗' }, name = '', costumes = [], background }) {
   const div = document.createElement('div');

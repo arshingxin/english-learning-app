@@ -220,7 +220,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
     return [
       el('div', { class: 'card weekly-quiz-setup' },
         el('h2', {}, '隨機自我測驗'),
-        el('p', {}, `從勾選的單字中隨機抽題，共 ${actualCount} 題（家長專區設定最多 ${count} 題）。`),
+        el('p', {}, `從勾選的單字中隨機抽題，共 ${actualCount} 題（設定最多 ${count} 題）。`),
         el('div', { class: 'options' },
           modeBtn('mixed', '混合出題'),
           modeBtn('choice', '只玩四選一'),

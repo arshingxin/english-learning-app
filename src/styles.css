@@ -20,7 +20,7 @@ html, body {
 #app {
   max-width: 640px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 16px 88px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -87,6 +87,86 @@ h1, h2, p { margin: 0; }
 .plot-green { background: #8ce06c; color: #1f5c24; }
 .plot-withered { background: #ffe066; color: #7a5200; }
 .plot-evergreen { background: #7ee0b8; color: #0e5a44; box-shadow: 0 3px 0 #4db88e; }
+
+.garden-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.garden-tutorial { background: #143642; color: #ffffff; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.garden-tutorial .tutorial-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.garden-tutorial .tutorial-text { line-height: 1.5; }
+.garden-barn { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.plot-fruit-badge { background: #fff3d6; color: #c77700; border-radius: 999px; padding: 2px 8px; font-size: 0.78rem; font-weight: 800; }
+
+.orchard-card { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.orchard-card.active { border: 3px solid #38c4d4; }
+.orchard-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.orchard-bar { width: 100%; height: 10px; background: #e9ecef; border-radius: 999px; overflow: hidden; }
+.orchard-bar-fill { height: 100%; background: #38c4d4; border-radius: 999px; }
+
+.preview-modal { background: #ffffff; border: 3px solid #38c4d4; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.preview-word-list { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; text-align: left; }
+
+.shop-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 8px 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid var(--soft);
+}
+.shop-turtle-card { display: flex; align-items: center; gap: 14px; text-align: left; }
+.shop-turtle-art { width: 88px; flex-shrink: 0; }
+.shop-turtle-art svg { display: block; width: 100%; height: auto; }
+.shop-turtle-info { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: #124559;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.16);
+}
+.bottom-tab {
+  flex: 1;
+  max-width: 120px;
+  border: 0;
+  background: transparent;
+  color: #cfe8ef;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bottom-tab.active { background: #1e647d; color: #ffffff; }
+.bottom-tab .tab-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.bottom-tab.active .tab-icon { box-shadow: 0 0 0 2px #ffe066; }
+.bottom-tab:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
 
 .btn {
   min-height: 56px;
@@ -167,8 +247,20 @@ h1, h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .mascot svg { animation: none; } }
 .mascot { width: 160px; border-radius: 24px; overflow: hidden; }
 .pet-stage { position: sticky; top: 58px; z-index: 10; width: 100%; background: var(--bg); padding: 8px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-bottom: 2px solid var(--soft); }
-.chip { background: var(--card); border-radius: 999px; padding: 6px 14px; font-weight: 700; box-shadow: 0 2px 0 var(--soft); }
-.options { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip {
+  background: var(--card);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1.2;
+}
+.options { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.btn.icon-btn { width: 40px; height: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 .costume-group { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .costume-group h3 { margin: 0; font-size: 1.15rem; }
 .stickers { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

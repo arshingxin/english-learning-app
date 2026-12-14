@@ -22,7 +22,18 @@ export function defaultProgress() {
     weeklyStars: 0,
     weeklyMistakes: {},
     dailyStats: {},
-    garden: { theme: 'apple', plots: {} },
+    garden: {
+      theme: 'apple',
+      orchardId: 'all',
+      seeds: 50,
+      lastSeedClaim: null,
+      fruits: 0,
+      harvestedOn: {},
+      turtles: [],
+      lastGameDate: {},
+      tutorialSeen: false,
+      plots: {},
+    },
   };
 }
 
@@ -75,6 +86,8 @@ export function normalizeProgress(raw) {
   const rawGarden = raw.garden && typeof raw.garden === 'object' ? raw.garden : {};
   const validThemes = ['apple', 'sakura', 'candy', 'ocean', 'space'];
   const gardenTheme = validThemes.includes(rawGarden.theme) ? rawGarden.theme : 'apple';
+  const validOrchards = ['all', 'basic', 'midterm', 'final'];
+  const orchardId = validOrchards.includes(rawGarden.orchardId) ? rawGarden.orchardId : 'all';
   const gardenPlots = {};
   if (rawGarden.plots && typeof rawGarden.plots === 'object' && !Array.isArray(rawGarden.plots)) {
     for (const [plotId, pl] of Object.entries(rawGarden.plots)) {
@@ -86,6 +99,30 @@ export function normalizeProgress(raw) {
       }
     }
   }
+  const harvestedOn = {};
+  if (rawGarden.harvestedOn && typeof rawGarden.harvestedOn === 'object' && !Array.isArray(rawGarden.harvestedOn)) {
+    for (const [plotId, d] of Object.entries(rawGarden.harvestedOn)) {
+      if (typeof plotId === 'string' && isDate(d)) harvestedOn[plotId] = d;
+    }
+  }
+  const lastGameDate = {};
+  if (rawGarden.lastGameDate && typeof rawGarden.lastGameDate === 'object' && !Array.isArray(rawGarden.lastGameDate)) {
+    for (const [tId, d] of Object.entries(rawGarden.lastGameDate)) {
+      if (typeof tId === 'string' && isDate(d)) lastGameDate[tId] = d;
+    }
+  }
+  const garden = {
+    theme: gardenTheme,
+    orchardId,
+    seeds: isCount(rawGarden.seeds) ? rawGarden.seeds : base.garden.seeds,
+    lastSeedClaim: isDate(rawGarden.lastSeedClaim) ? rawGarden.lastSeedClaim : null,
+    fruits: isCount(rawGarden.fruits) ? rawGarden.fruits : 0,
+    harvestedOn,
+    turtles: strings(rawGarden.turtles),
+    lastGameDate,
+    tutorialSeen: Boolean(rawGarden.tutorialSeen),
+    plots: gardenPlots,
+  };
 
   const weeklyMistakes = {};
   if (raw.weeklyMistakes && typeof raw.weeklyMistakes === 'object' && !Array.isArray(raw.weeklyMistakes)) {
@@ -130,7 +167,7 @@ export function normalizeProgress(raw) {
     weeklyStars: isCount(raw.weeklyStars) ? raw.weeklyStars : 0,
     weeklyMistakes,
     dailyStats,
-    garden: { theme: gardenTheme, plots: gardenPlots },
+    garden,
   };
 }
 

@@ -4,7 +4,7 @@ import { createDialogue } from './dialogue.js';
 import { sceneElement, mascotElement, orchardBannerElement } from './art.js';
 import { createPhonics } from './phonics.js';
 import { createWarmup } from './warmup.js';
-import { createGate, createParentScreen } from './parent.js';
+import { createParentScreen } from './parent.js';
 import { createWeeklyVocabScreen } from './weekly-vocab.js';
 import { createGardenScreen } from './garden.js';
 import { warmupWords } from './review.js';
@@ -124,15 +124,14 @@ function renderHome() {
       el('button', { class: 'btn big', onclick: () => startLesson(next, resuming ? current : null) }, resuming ? '繼續今天的課' : '今天的課'),
     );
   }
-  children.push(
-    el('div', { class: 'options' },
-      el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, `我的${selectedMascot().displayName}`),
-      el('button', { class: 'btn small ghost', onclick: () => goTo('weekly') }, '每週單字'),
-      el('button', { class: 'btn small ghost', onclick: () => goTo('garden') }, '單字果園'),
-      el('button', { class: 'btn small ghost', onclick: () => goTo('mistakes') }, '常錯單字'),
-      el('button', { class: 'btn small ghost', onclick: () => goTo('gate') }, '家長專區'),
-    ),
-  );
+  const mistakeCount = Object.keys(progress.weeklyMistakes ?? {}).length;
+  if (mistakeCount > 0) {
+    children.push(
+      el('div', { class: 'options' },
+        el('button', { class: 'btn small ghost', onclick: () => goTo('mistakes') }, `常錯單字（${mistakeCount}）`),
+      ),
+    );
+  }
   children.push(renderMap(next, progress, today, resuming, current));
   return el('section', { class: 'home' }, ...children);
 }
@@ -339,6 +338,33 @@ function goHome() {
   goTo('home');
 }
 
+function renderBottomNav() {
+  const tabs = [
+    { id: 'home', icon: '🏡', label: '首頁', target: 'home' },
+    { id: 'garden', icon: '🌱', label: '單字果園', target: 'garden' },
+    { id: 'weekly', icon: '📖', label: '每週單字', target: 'weekly' },
+    { id: 'mascot', icon: '🐾', label: `我的${selectedMascot().displayName}`, target: 'mascot' },
+    { id: 'parent', icon: '⚙️', label: '設定', target: 'parent' },
+  ];
+  return el(
+    'nav',
+    { class: 'bottom-nav', 'aria-label': '主要導覽' },
+    ...tabs.map((t) => {
+      const active = state.screen === t.id || (t.id === 'weekly' && state.screen === 'mistakes');
+      return el(
+        'button',
+        {
+          class: active ? 'bottom-tab active' : 'bottom-tab',
+          'aria-current': active ? 'page' : 'false',
+          onclick: () => goTo(t.target),
+        },
+        el('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon),
+        el('span', {}, t.label),
+      );
+    }),
+  );
+}
+
 function render() {
   stopSpeaking();
   const screens = {
@@ -346,16 +372,19 @@ function render() {
     lesson: renderLesson,
     mascot: renderMascotScreen,
     weekly: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot') }),
-    garden: () => createGardenScreen({ onOpenMascot: () => goTo('mascot') }),
+    garden: () => createGardenScreen({ onOpenMascot: () => goTo('mascot'), onOpenWeekly: () => goTo('weekly') }),
     mistakes: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot'), initialTab: 'mistakes' }),
-    gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),
   };
+  const hasBottomNav = state.screen !== 'lesson';
   const nodes = [];
-  if (state.screen !== 'home') {
+  if (state.screen !== 'home' && !hasBottomNav) {
     nodes.push(el('header', { class: 'top-nav' }, el('button', { class: 'btn small ghost', onclick: goHome }, '回首頁')));
   }
   nodes.push(screens[state.screen]());
+  if (hasBottomNav) {
+    nodes.push(renderBottomNav());
+  }
   root.replaceChildren(...nodes);
 }
 

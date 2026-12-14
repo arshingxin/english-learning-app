@@ -220,7 +220,7 @@ export function createParentScreen({ onBack }) {
       : [section('語音檢查', el('p', { class: 'feedback', role: 'status' }, '這台裝置目前沒有可用的美式英文語音，系統可能無法正確念出英文。請在裝置或瀏覽器設定中安裝英文語音（en-US）。'))];
 
     root.replaceChildren(
-      el('h1', {}, '家長專區'),
+      el('h1', {}, '設定'),
       ...voiceWarning,
       accountsSection(),
       speechSettingsSection(progress),
