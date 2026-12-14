@@ -63,6 +63,66 @@ export function sceneElement(scene) {
   return div;
 }
 
+// Flat-vector orchard landscape hero banner for the home screen.
+export function orchardBannerElement() {
+  const div = document.createElement('div');
+  div.className = 'orchard-banner';
+  div.setAttribute('role', 'img');
+  div.setAttribute('aria-label', '果園風景');
+  div.innerHTML = `
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <linearGradient id="orchard-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87dbe8"/>
+      <stop offset="100%" stop-color="#e3f8fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="190" fill="url(#orchard-sky)"/>
+  <!-- Sun & soft halo -->
+  <circle cx="290" cy="64" r="34" fill="#fff7d6" opacity="0.45"/>
+  <circle cx="290" cy="64" r="20" fill="#fff3b0"/>
+  <!-- Flying birds -->
+  <g stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M92 38q6-7 12 0q6-7 12 0"/>
+    <path d="M138 52q5-5 10 0q5-5 10 0"/>
+  </g>
+  <!-- Distant warm mountains -->
+  <polygon points="0,126 110,58 220,126" fill="#f4b58f"/>
+  <polygon points="150,126 270,74 390,126" fill="#f7c8a4"/>
+  <polygon points="310,126 440,34 570,126" fill="#ef9c73"/>
+  <polygon points="480,126 585,68 640,110 640,126" fill="#e58665"/>
+  <!-- Midground pine forest & lake -->
+  <rect y="114" width="640" height="32" fill="#cdeee7"/>
+  <path d="M0 116l18-26 18 26 16-22 16 22 20-28 20 28 18-24 18 24 16-20 16 20 18-26 18 26 16-20 16 20 18-24 18 24 20-26 20 26 18-22 18 22 20-28 20 28 18-24 18 24 20-26 20 26 18-20 18 20 20-26 20 26 18-22 18 22 18-24 18 24 18-22 18 22V126H0z" fill="#e67668" opacity="0.85"/>
+  <path d="M445 142q40-22 95-14t100-8v26H445z" fill="#1b8a8f"/>
+  <!-- Pine trees -->
+  <polygon points="152,138 164,92 176,138" fill="#176b70"/>
+  <polygon points="484,136 498,86 512,136" fill="#176b70"/>
+  <polygon points="558,142 574,80 590,142" fill="#0f5357"/>
+  <!-- Meadow foreground -->
+  <rect y="140" width="640" height="50" fill="#a8df74"/>
+  <path d="M0 140h640v8H0z" fill="#8fd158"/>
+  <!-- Cute Red Barn on left -->
+  <rect x="44" y="96" width="84" height="54" rx="4" fill="#b83b32"/>
+  <rect x="44" y="84" width="84" height="16" fill="#ffffff"/>
+  <polygon points="36,86 86,62 136,86" fill="#465359"/>
+  <rect x="64" y="114" width="44" height="36" fill="#7d231d"/>
+  <path d="M66 116l20 32M86 116l-20 32M88 116l18 32M106 116l-18 32" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="86" cy="102" r="8" fill="#ffffff"/>
+  <ellipse cx="86" cy="102" rx="4" ry="5.5" fill="none" stroke="#465359" stroke-width="2"/>
+  <!-- Wooden Signpost on right -->
+  <rect x="524" y="128" width="6" height="24" fill="#7a4c2d"/>
+  <rect x="560" y="128" width="6" height="24" fill="#7a4c2d"/>
+  <rect x="506" y="108" width="78" height="24" rx="4" fill="#9c633b" stroke="#7a4c2d" stroke-width="2"/>
+  <text x="545" y="125" font-size="13" font-weight="800" fill="#fff7e6" text-anchor="middle" font-family="system-ui, sans-serif">英文果園</text>
+  <!-- Little white flowers on grass -->
+  <circle cx="192" cy="166" r="5" fill="#ffffff"/><circle cx="192" cy="166" r="2.2" fill="#ffd43b"/>
+  <circle cx="446" cy="162" r="5" fill="#ffffff"/><circle cx="446" cy="162" r="2.2" fill="#ffd43b"/>
+  <circle cx="604" cy="168" r="4.5" fill="#ff9ebb"/><circle cx="604" cy="168" r="2" fill="#ffd43b"/>
+</svg>`;
+  return div;
+}
+
 const backgrounds = {
   meadow:
     '<rect width="200" height="200" rx="24" fill="#cdeeff"/><circle cx="42" cy="36" r="11" fill="#fff" opacity="0.85"/><circle cx="55" cy="34" r="13" fill="#fff" opacity="0.85"/><circle cx="164" cy="36" r="16" fill="#ffe066"/><ellipse cx="100" cy="208" rx="150" ry="58" fill="#9be07a"/><circle cx="34" cy="172" r="4" fill="#ff9ebb"/><circle cx="166" cy="168" r="4" fill="#fff"/>',

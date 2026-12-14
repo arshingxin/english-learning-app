@@ -1,10 +1,12 @@
 import { WEEKLY_VOCAB } from '../data/weekly-vocab.js';
 import { loadProgress, updateProgress } from './store.js';
 import { awardWeeklyQuizStars } from './rewards.js';
+import { renderStatsPanel } from './stats.js';
+import { localDate } from './dates.js';
 import { speak } from './speech.js';
 import { el } from './dom.js';
 
-const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words.map((item) => ({ ...item, key: `${w.week}::${item.word}` })));
+export const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words.map((item) => ({ ...item, key: `${w.week}::${item.word}` })));
 const isSpellable = (item) => /^[a-zA-Z]+$/.test(item.word);
 
 function shuffle(items) {
@@ -16,17 +18,46 @@ function shuffle(items) {
   return arr;
 }
 
-function buildQuestions(count, mode, sourceWords) {
+export function buildQuestions(count, mode, sourceWords) {
   const pool = mode === 'spell' ? sourceWords.filter(isSpellable) : sourceWords;
   const chosen = shuffle(pool).slice(0, Math.min(count, pool.length));
   return chosen.map((item, idx) => {
     const canSpell = isSpellable(item);
-    const type = mode === 'choice' ? 'choice' : mode === 'spell' ? 'spell' : (idx % 2 === 1 && canSpell ? 'spell' : 'choice');
+    let type = mode;
+    if (mode === 'mixed') {
+      const slot = idx % 3;
+      type = slot === 1 ? 'listen' : (slot === 2 && canSpell ? 'spell' : 'choice');
+    }
     if (type === 'spell') {
       return { type: 'spell', item, tiles: shuffle([...item.word]) };
     }
+    if (type === 'listen') {
+      const distractors = shuffle(ALL_WORDS.filter((w) => w.word !== item.word)).slice(0, 2);
+      return { type: 'listen', item, choices: shuffle([item, ...distractors]) };
+    }
     const distractors = shuffle(ALL_WORDS.filter((w) => w.word !== item.word)).slice(0, 3);
     return { type: 'choice', item, choices: shuffle([item, ...distractors]) };
+  });
+}
+
+export function recordMistake(word) {
+  updateProgress((p) => {
+    if (!p.weeklyMistakes || typeof p.weeklyMistakes !== 'object') p.weeklyMistakes = {};
+    p.weeklyMistakes[word] = (p.weeklyMistakes[word] ?? 0) + 1;
+  });
+}
+
+export function recordDailyQuiz(totalAsked, correctCount, seededCount = 0) {
+  const today = localDate();
+  updateProgress((p) => {
+    if (!p.dailyStats || typeof p.dailyStats !== 'object') p.dailyStats = {};
+    const cur = p.dailyStats[today] ?? { seeded: 0, watered: 0, correct: 0, total: 0 };
+    p.dailyStats[today] = {
+      seeded: (cur.seeded ?? 0) + seededCount,
+      watered: (cur.watered ?? 0) + totalAsked,
+      correct: (cur.correct ?? 0) + correctCount,
+      total: (cur.total ?? 0) + totalAsked,
+    };
   });
 }
 
@@ -90,13 +121,6 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
     ];
   }
 
-  function recordMistake(word) {
-    updateProgress((p) => {
-      if (!p.weeklyMistakes || typeof p.weeklyMistakes !== 'object') p.weeklyMistakes = {};
-      p.weeklyMistakes[word] = (p.weeklyMistakes[word] ?? 0) + 1;
-    });
-  }
-
   function clearMistake(word) {
     updateProgress((p) => {
       if (p.weeklyMistakes) delete p.weeklyMistakes[word];
@@ -117,13 +141,14 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
     tab = 'quiz';
     quiz = { questions, index: 0, correct: 0, wrong: [], answered: false, picked: null, typedIndices: [], done: false };
     render();
-    speak(questions[0].item.word);
+    if (questions[0].type !== 'listen') speak(questions[0].item.word);
   }
 
   function advanceQuiz() {
     if (quiz.index + 1 >= quiz.questions.length) {
       quiz.done = true;
       quiz.reward = awardWeeklyQuizStars(quiz.correct);
+      recordDailyQuiz(quiz.questions.length, quiz.correct);
       render();
       return;
     }
@@ -132,7 +157,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
     quiz.picked = null;
     quiz.typedIndices = [];
     render();
-    speak(quiz.questions[quiz.index].item.word);
+    if (quiz.questions[quiz.index].type !== 'listen') speak(quiz.questions[quiz.index].item.word);
   }
 
   function renderQuizSetup() {
@@ -199,6 +224,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
         el('div', { class: 'options' },
           modeBtn('mixed', '混合出題'),
           modeBtn('choice', '只玩四選一'),
+          modeBtn('listen', '只玩聽音 A/B/C'),
           modeBtn('spell', '只玩拼單字'),
         ),
         el('button', { class: 'btn big', ...(poolSize === 0 ? { disabled: '' } : {}), onclick: () => startQuiz() }, '開始測驗'),
@@ -263,6 +289,15 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       el('button', { class: 'btn small ghost', onclick: () => speak(q.item.word, { slow: true }) }, '慢慢聽'),
     );
 
+    const markUnsure = () => {
+      if (quiz.answered) return;
+      quiz.answered = true;
+      quiz.picked = '__unsure__';
+      quiz.wrong.push(q.item);
+      recordMistake(q.item.word);
+      render();
+    };
+
     const body = [];
     if (q.type === 'choice') {
       body.push(el('p', {}, '聽聽看，這是哪一個單字？'));
@@ -290,6 +325,48 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
                 render();
               },
             }, opt.word);
+          }),
+        ),
+      );
+      if (quiz.answered) {
+        const ok = quiz.picked === q.item.word;
+        body.push(el('p', { class: ok ? 'feedback ok' : 'feedback', role: 'status' }, ok ? `✅ 答對了！${q.item.word}（${q.item.chinese}）` : `💡 正確答案：${q.item.word}（${q.item.chinese}）`));
+      }
+    } else if (q.type === 'listen') {
+      const labels = ['A', 'B', 'C'];
+      body.push(el('p', { class: 'weekly-word' }, q.item.chinese));
+      body.push(el('p', {}, '點下面喇叭聽聲音，選出正確的發音：'));
+      body.push(
+        el('div', { class: 'options' },
+          ...q.choices.map((opt, idx) =>
+            el('button', { class: 'btn small ghost', onclick: () => speak(opt.word) }, `🔊 聽音 ${labels[idx]}`),
+          ),
+        ),
+      );
+      body.push(
+        el('div', { class: 'options' },
+          ...q.choices.map((opt, idx) => {
+            const isCorrect = opt.word === q.item.word;
+            const isPicked = quiz.picked === opt.word;
+            let cls = 'btn small ghost quiz-choice';
+            if (quiz.answered) {
+              if (isCorrect) cls = 'btn small quiz-choice';
+              else if (isPicked) cls = 'btn small wrong quiz-choice';
+            }
+            return el('button', {
+              class: cls,
+              ...(quiz.answered ? { disabled: '' } : {}),
+              onclick: () => {
+                quiz.answered = true;
+                quiz.picked = opt.word;
+                if (isCorrect) quiz.correct += 1;
+                else {
+                  quiz.wrong.push(q.item);
+                  recordMistake(q.item.word);
+                }
+                render();
+              },
+            }, `${labels[idx]}${quiz.answered ? ` · ${opt.word}` : ''}`);
           }),
         ),
       );
@@ -335,6 +412,9 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       }
     }
 
+    if (!quiz.answered) {
+      body.push(el('button', { class: 'btn small ghost', onclick: markUnsure }, '我不確定'));
+    }
     if (quiz.answered && q.item.example1) {
       body.push(...exampleBlock(q.item.example1, q.item.trans1));
     }
@@ -343,7 +423,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
     }
 
     return [
-      el('div', { class: 'card weekly-quiz-card' }, header, audioBar, ...body),
+      el('div', { class: 'card weekly-quiz-card' }, header, ...(q.type === 'listen' ? [] : [audioBar]), ...body),
     ];
   }
 
@@ -402,11 +482,27 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       ? renderBrowse()
       : tab === 'mistakes'
         ? renderMistakes()
-        : quiz?.done
-          ? renderQuizSummary()
-          : quiz
-            ? renderQuizQuestion()
-            : renderQuizSetup();
+        : tab === 'stats'
+          ? [(() => {
+              const plots = loadProgress().garden?.plots ?? {};
+              let seededCount = 0;
+              let masteredCount = 0;
+              for (let i = 0; i < ALL_WORDS.length; i += 10) {
+                const plotId = `plot-${Math.floor(i / 10) + 1}`;
+                const st = plots[plotId];
+                if (st) {
+                  const len = Math.min(10, ALL_WORDS.length - i);
+                  seededCount += len;
+                  if (st.stage >= 6) masteredCount += len;
+                }
+              }
+              return renderStatsPanel(ALL_WORDS.length, { seededCount, masteredCount });
+            })()]
+          : quiz?.done
+            ? renderQuizSummary()
+            : quiz
+              ? renderQuizQuestion()
+              : renderQuizSetup();
 
     root.replaceChildren(
       el('h1', {}, '每週單字'),
@@ -414,6 +510,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
         tabBtn('browse', '瀏覽單字'),
         tabBtn('quiz', '自我測驗'),
         tabBtn('mistakes', '常錯單字'),
+        tabBtn('stats', '學習統計'),
       ),
       ...content,
     );

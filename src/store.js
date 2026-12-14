@@ -5,6 +5,7 @@ import { COSTUMES } from '../data/rewards.js';
 // storage can be unavailable (private windows, blocked site data); in that case
 // progress is kept in memory for the current visit.
 const KEY = 'english-progress';
+const PROFILES_KEY = 'english-profiles';
 
 export function defaultProgress() {
   return {
@@ -20,6 +21,8 @@ export function defaultProgress() {
     weeklyQuizCount: 10,
     weeklyStars: 0,
     weeklyMistakes: {},
+    dailyStats: {},
+    garden: { theme: 'apple', plots: {} },
   };
 }
 
@@ -69,11 +72,39 @@ export function normalizeProgress(raw) {
   }
 
   const speech = raw.speech && typeof raw.speech === 'object' ? raw.speech : {};
+  const rawGarden = raw.garden && typeof raw.garden === 'object' ? raw.garden : {};
+  const validThemes = ['apple', 'sakura', 'candy', 'ocean', 'space'];
+  const gardenTheme = validThemes.includes(rawGarden.theme) ? rawGarden.theme : 'apple';
+  const gardenPlots = {};
+  if (rawGarden.plots && typeof rawGarden.plots === 'object' && !Array.isArray(rawGarden.plots)) {
+    for (const [plotId, pl] of Object.entries(rawGarden.plots)) {
+      if (typeof plotId === 'string' && pl && typeof pl === 'object' && isCount(pl.stage)) {
+        gardenPlots[plotId] = {
+          stage: Math.min(6, pl.stage),
+          due: isDate(pl.due) ? pl.due : null,
+        };
+      }
+    }
+  }
 
   const weeklyMistakes = {};
   if (raw.weeklyMistakes && typeof raw.weeklyMistakes === 'object' && !Array.isArray(raw.weeklyMistakes)) {
     for (const [word, count] of Object.entries(raw.weeklyMistakes)) {
       if (typeof word === 'string' && isCount(count) && count > 0) weeklyMistakes[word] = count;
+    }
+  }
+
+  const dailyStats = {};
+  if (raw.dailyStats && typeof raw.dailyStats === 'object' && !Array.isArray(raw.dailyStats)) {
+    for (const [dayKey, st] of Object.entries(raw.dailyStats)) {
+      if (isDate(dayKey) && st && typeof st === 'object') {
+        dailyStats[dayKey] = {
+          seeded: isCount(st.seeded) ? st.seeded : 0,
+          watered: isCount(st.watered) ? st.watered : 0,
+          correct: isCount(st.correct) ? st.correct : 0,
+          total: isCount(st.total) ? st.total : 0,
+        };
+      }
     }
   }
 
@@ -98,28 +129,108 @@ export function normalizeProgress(raw) {
     weeklyQuizCount: clampQuizCount(raw.weeklyQuizCount, base.weeklyQuizCount),
     weeklyStars: isCount(raw.weeklyStars) ? raw.weeklyStars : 0,
     weeklyMistakes,
+    dailyStats,
+    garden: { theme: gardenTheme, plots: gardenPlots },
   };
 }
 
 let memory = null;
 
-export function loadProgress() {
+function defaultStore(seed = null) {
+  return { activeId: 'default', profiles: [{ id: 'default', name: '預設小朋友', progress: seed ?? defaultProgress() }] };
+}
+
+function normalizeStore(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.profiles) || !raw.profiles.length) return null;
+  const profiles = raw.profiles
+    .filter((p) => p && typeof p.id === 'string' && p.id && typeof p.name === 'string' && p.name.trim())
+    .map((p) => ({ id: p.id, name: p.name.trim().slice(0, 12), progress: normalizeProgress(p.progress) }));
+  if (!profiles.length) return null;
+  const activeId = profiles.some((p) => p.id === raw.activeId) ? raw.activeId : profiles[0].id;
+  return { activeId, profiles };
+}
+
+function loadStore() {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return normalizeProgress(JSON.parse(raw));
+    const rawProfiles = localStorage.getItem(PROFILES_KEY);
+    if (rawProfiles) {
+      const normalized = normalizeStore(JSON.parse(rawProfiles));
+      if (normalized) return normalized;
+    }
+    const rawLegacy = localStorage.getItem(KEY);
+    if (rawLegacy) return defaultStore(normalizeProgress(JSON.parse(rawLegacy)));
   } catch {
     /* fall through to memory */
   }
-  return memory ?? defaultProgress();
+  return memory ?? defaultStore();
 }
 
-export function saveProgress(progress) {
-  memory = progress;
+function saveStore(store) {
+  memory = store;
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(store));
   } catch {
     /* progress just won't persist */
   }
+}
+
+export function loadProgress() {
+  const store = loadStore();
+  return (store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0]).progress;
+}
+
+export function saveProgress(progress) {
+  const store = loadStore();
+  const target = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0];
+  target.progress = normalizeProgress(progress);
+  saveStore(store);
+}
+
+export function listProfiles() {
+  const store = loadStore();
+  return store.profiles.map((p) => ({ id: p.id, name: p.name, active: p.id === store.activeId }));
+}
+
+export function activeProfile() {
+  const store = loadStore();
+  const current = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0];
+  return { id: current.id, name: current.name };
+}
+
+export function addProfile(name) {
+  const clean = String(name ?? '').trim().slice(0, 12);
+  if (!clean) return null;
+  const store = loadStore();
+  const created = { id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: clean, progress: defaultProgress() };
+  store.profiles.push(created);
+  saveStore(store);
+  return { id: created.id, name: created.name };
+}
+
+export function switchProfile(id) {
+  const store = loadStore();
+  if (!store.profiles.some((p) => p.id === id)) return;
+  store.activeId = id;
+  saveStore(store);
+}
+
+export function removeProfile(id) {
+  const store = loadStore();
+  if (store.profiles.length <= 1) return;
+  store.profiles = store.profiles.filter((p) => p.id !== id);
+  if (!store.profiles.some((p) => p.id === store.activeId)) store.activeId = store.profiles[0].id;
+  saveStore(store);
+}
+
+export function exportAllData() {
+  return loadStore();
+}
+
+export function importAllData(rawStore) {
+  const normalized = normalizeStore(rawStore);
+  if (!normalized) return false;
+  saveStore(normalized);
+  return true;
 }
 
 function update(change) {

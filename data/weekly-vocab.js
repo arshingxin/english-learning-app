@@ -1,6 +1,91 @@
 // Weekly Basic vocabulary + School Midterm & Final word/sentence lists.
 export const WEEKLY_VOCAB = [
   {
+    "week": "2026-12-09",
+    "words": [
+      {
+        "word": "cut",
+        "chinese": "切",
+        "example1": "My mom cuts my birthday cake.",
+        "trans1": "媽媽幫我切生日蛋糕。",
+        "example2": "My mom can cut my meat.",
+        "trans2": "我媽媽會幫我切肉。"
+      },
+      {
+        "word": "fun",
+        "chinese": "樂趣",
+        "example1": "Dancing is fun.",
+        "trans1": "跳舞很有趣。",
+        "example2": "I like to have fun with my friends.",
+        "trans2": "我喜歡和朋友一起玩。"
+      },
+      {
+        "word": "nut",
+        "chinese": "堅果",
+        "example1": "I don't like to eat nuts.",
+        "trans1": "我不喜歡吃堅果。",
+        "example2": "My favorite nut is a peanut.",
+        "trans2": "我最喜歡的堅果是花生。"
+      },
+      {
+        "word": "shut",
+        "chinese": "關閉",
+        "example1": "The teacher shuts the door.",
+        "trans1": "老師關上了門。",
+        "example2": "It's windy, please shut the windows.",
+        "trans2": "風很大，請關上窗戶。"
+      },
+      {
+        "word": "door",
+        "chinese": "門",
+        "example1": "Our classroom door is green.",
+        "trans1": "我們教室的門是綠色的。",
+        "example2": "I push to open the door.",
+        "trans2": "我推開門。"
+      },
+      {
+        "word": "some",
+        "chinese": "一些",
+        "example1": "I have some candies.",
+        "trans1": "我有一些糖果。",
+        "example2": "Some parks have slides.",
+        "trans2": "有些公園有滑梯。"
+      },
+      {
+        "word": "now",
+        "chinese": "現在",
+        "example1": "It is now for lunch.",
+        "trans1": "現在是午餐時間。",
+        "example2": "It is now for bed.",
+        "trans2": "該睡覺了。"
+      },
+      {
+        "word": "town",
+        "chinese": "鎮",
+        "example1": "I live in a small town.",
+        "trans1": "我住在一個小鎮上。",
+        "example2": "The town is old.",
+        "trans2": "這座城鎮歷史悠久。"
+      },
+      {
+        "word": "angry",
+        "chinese": "生氣的",
+        "example1": "My mom is angry.",
+        "trans1": "我媽媽生氣了。",
+        "example2": "Don't be angry.",
+        "trans2": "別生氣。"
+      },
+      {
+        "word": "umbrella",
+        "chinese": "傘",
+        "example1": "I have a red umbrella.",
+        "trans1": "我有一把紅色的雨傘。",
+        "example2": "It is raining, I need an umbrella.",
+        "trans2": "下雨了，我需要一把傘。"
+      }
+    ]
+  },
+  {
     "week": "2026-12-03",
     "words": [
       {

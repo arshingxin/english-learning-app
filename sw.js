@@ -1,7 +1,7 @@
 // Offline support. The whole app is cached as one versioned snapshot at install time
 // (all files or none) and served only from that snapshot, so the page can never mix
 // files from two releases. BUMP VERSION whenever any file listed below changes.
-const VERSION = 'v24';
+const VERSION = 'v30';
 const CACHE = `english-app-${VERSION}`;
 const ASSETS = [
   './',
@@ -12,6 +12,7 @@ const ASSETS = [
   './src/dates.js',
   './src/dom.js',
   './src/dialogue.js',
+  './src/garden.js',
   './src/match.js',
   './src/parent.js',
   './src/phonics.js',
@@ -19,6 +20,7 @@ const ASSETS = [
   './src/review.js',
   './src/rewards.js',
   './src/speech.js',
+  './src/stats.js',
   './src/store.js',
   './src/warmup.js',
   './src/weekly-vocab.js',

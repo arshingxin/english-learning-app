@@ -1,14 +1,15 @@
 import { STAGES, DAYS, REVIEW_STAGE_IDS, dayContent } from '../data/curriculum.js';
 import { createRepeatCard } from './repeat-card.js';
 import { createDialogue } from './dialogue.js';
-import { sceneElement, mascotElement } from './art.js';
+import { sceneElement, mascotElement, orchardBannerElement } from './art.js';
 import { createPhonics } from './phonics.js';
 import { createWarmup } from './warmup.js';
 import { createGate, createParentScreen } from './parent.js';
 import { createWeeklyVocabScreen } from './weekly-vocab.js';
+import { createGardenScreen } from './garden.js';
 import { warmupWords } from './review.js';
 import { localDate } from './dates.js';
-import { getCurrent, isDayComplete, saveCurrent } from './store.js';
+import { activeProfile, getCurrent, isDayComplete, listProfiles, loadProgress, saveCurrent, switchProfile } from './store.js';
 import { chooseCostume, chooseMascot, completeDay, earnedStickers, selectedMascot, streakView, totalStars } from './rewards.js';
 import { stopSpeaking } from './speech.js';
 import { BACKGROUNDS, CHARACTERS, COSTUME_CATEGORIES } from '../data/rewards.js';
@@ -22,32 +23,103 @@ function nextDay() {
   return DAYS.find((d) => !isDayComplete(d.day)) ?? null;
 }
 
-function mapStatus(day, next) {
-  if (isDayComplete(day.day)) return '✅ 完成';
-  if (next && day.day === next.day) return '⭐ 今天的課';
-  return '🔒 尚未解鎖';
+// Orchard plot state for each day: soil (today's unlocked lesson), locked (future),
+// green (completed), withered (completed with words due/needing water), evergreen (all words mastered).
+function orchardPlotState(day, next, progress, today) {
+  if (!progress.completed.includes(day.day)) {
+    return next && day.day === next.day ? 'soil' : 'locked';
+  }
+  const dayWords = day.phonics ? day.phonics.words.map((w) => w.text) : [];
+  if (dayWords.length === 0) return 'evergreen';
+  const needsWater = dayWords.some((w) => {
+    if (progress.needsWork.includes(w)) return true;
+    const item = progress.review[w];
+    return item && item.due && item.due <= today;
+  });
+  if (needsWater) return 'withered';
+  const allMastered = dayWords.every((w) => {
+    const item = progress.review[w];
+    return item && item.due === null;
+  });
+  return allMastered ? 'evergreen' : 'green';
 }
 
-// 40 labels are a lot for a phone, so the map folds away under a one-line summary.
-function renderMap(next) {
-  const list = el('ul', { class: 'map', 'aria-label': '課程地圖' });
+const PLOT_META = {
+  locked: { icon: '🔒', status: '尚未解鎖' },
+  soil: { icon: '🌱', status: '今天的課' },
+  green: { icon: '🌿', status: '完成' },
+  withered: { icon: '💧', status: '完成 · 需澆水' },
+  evergreen: { icon: '✨', status: '完成 · 長春' },
+};
+
+// 40 orchard plots fold away under a one-line summary so mobile home stays clean.
+function renderMap(next, progress, today, resuming, current) {
+  const list = el('ul', { class: 'orchard-grid', 'aria-label': '課程地圖' });
   for (const day of DAYS) {
-    list.append(el('li', {}, `Day ${day.day} · ${mapStatus(day, next)}`));
+    const plot = orchardPlotState(day, next, progress, today);
+    const meta = PLOT_META[plot];
+    const item = el(
+      'li',
+      { class: `orchard-plot plot-${plot}`, 'data-plot-state': plot, title: `${day.unit}（${meta.status}）` },
+      plot === 'soil'
+        ? el(
+            'button',
+            { class: 'plot-btn', onclick: () => startLesson(day, resuming ? current : null) },
+            el('span', { class: 'plot-day' }, `Day ${day.day}`),
+            el('span', { class: 'sr-only' }, ` · ${meta.status}`),
+            el('span', { class: 'plot-icon', 'aria-hidden': 'true' }, meta.icon),
+          )
+        : el(
+            'span',
+            { class: 'plot-inner' },
+            el('span', { class: 'plot-day' }, `Day ${day.day}`),
+            el('span', { class: 'sr-only' }, ` · ${meta.status}`),
+            el('span', { class: 'plot-icon', 'aria-hidden': 'true' }, meta.icon),
+          ),
+    );
+    list.append(item);
   }
+  const legend = el(
+    'div',
+    { class: 'orchard-legend', 'aria-hidden': 'true' },
+    el('span', {}, '🟫 未解鎖'),
+    el('span', {}, '🌱 播種'),
+    el('span', {}, '🌿 翠綠'),
+    el('span', {}, '💧 需澆水'),
+    el('span', {}, '✨ 長春'),
+  );
   const finished = DAYS.filter((d) => isDayComplete(d.day)).length;
-  return el('details', { class: 'map-box' }, el('summary', {}, `課程地圖 · 已完成 ${finished} / ${DAYS.length} 天`), list);
+  return el('details', { class: 'map-box' }, el('summary', {}, `課程地圖 · 已完成 ${finished} / ${DAYS.length} 天`), legend, list);
 }
 
 function renderHome() {
   const next = nextDay();
   const current = getCurrent();
-  const children = [renderStatus()];
+  const progress = loadProgress();
+  const today = localDate();
+  const resuming = Boolean(next && current && current.day === next.day);
+  const witheredCount = DAYS.filter((d) => orchardPlotState(d, next, progress, today) === 'withered').length;
+  const profiles = listProfiles();
+  const profileBar = profiles.length > 1
+    ? [
+        el('p', { class: 'chip' }, `目前學習：${activeProfile().name}`),
+        el('div', { class: 'options' },
+          ...profiles.map((p) =>
+            el('button', {
+              class: p.active ? 'btn small' : 'btn small ghost',
+              'aria-pressed': String(p.active),
+              onclick: () => { switchProfile(p.id); render(); },
+            }, p.name),
+          ),
+        ),
+      ]
+    : [];
+  const children = [...profileBar, renderStatus(witheredCount)];
   if (!next) {
     children.push(el('h1', { class: 'unit' }, '🎉 全部課程都完成了！'));
   } else {
     children.push(el('h1', { class: 'day' }, `Day ${next.day}`));
     children.push(el('p', { class: 'unit' }, next.review ? `${next.unit}（複習日）` : next.unit));
-    const resuming = current && current.day === next.day;
     children.push(
       el('button', { class: 'btn big', onclick: () => startLesson(next, resuming ? current : null) }, resuming ? '繼續今天的課' : '今天的課'),
     );
@@ -56,23 +128,30 @@ function renderHome() {
     el('div', { class: 'options' },
       el('button', { class: 'btn small ghost', onclick: () => goTo('mascot') }, `我的${selectedMascot().displayName}`),
       el('button', { class: 'btn small ghost', onclick: () => goTo('weekly') }, '每週單字'),
+      el('button', { class: 'btn small ghost', onclick: () => goTo('garden') }, '單字果園'),
       el('button', { class: 'btn small ghost', onclick: () => goTo('mistakes') }, '常錯單字'),
       el('button', { class: 'btn small ghost', onclick: () => goTo('gate') }, '家長專區'),
     ),
   );
-  children.push(renderMap(next));
+  children.push(renderMap(next, progress, today, resuming, current));
   return el('section', { class: 'home' }, ...children);
 }
 
-function renderStatus() {
+function renderStatus(witheredCount = 0) {
   const streak = streakView();
   const streakText = `🔥 連續 ${streak.count} 天${streak.paused ? '（暫停中，今天完成就繼續累積）' : ''}`;
   return el(
     'div',
-    { class: 'status-bar' },
-    mascotElement(selectedMascot()),
-    el('span', { class: 'chip', 'data-testid': 'star-total' }, `⭐ ${totalStars()}`),
-    el('span', { class: 'chip', 'data-testid': 'streak' }, streakText),
+    { class: 'orchard-hero' },
+    orchardBannerElement(),
+    el(
+      'div',
+      { class: 'status-bar' },
+      mascotElement(selectedMascot()),
+      el('span', { class: 'chip', 'data-testid': 'star-total' }, `⭐ ${totalStars()}`),
+      el('span', { class: 'chip', 'data-testid': 'streak' }, streakText),
+      ...(witheredCount > 0 ? [el('span', { class: 'chip chip-water', 'data-testid': 'withered-count' }, `💧 ${witheredCount} 塊地塊需澆水`)] : []),
+    ),
   );
 }
 
@@ -267,6 +346,7 @@ function render() {
     lesson: renderLesson,
     mascot: renderMascotScreen,
     weekly: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot') }),
+    garden: () => createGardenScreen({ onOpenMascot: () => goTo('mascot') }),
     mistakes: () => createWeeklyVocabScreen({ onBack: goHome, onOpenMascot: () => goTo('mascot'), initialTab: 'mistakes' }),
     gate: () => createGate({ onPass: () => goTo('parent'), onBack: goHome }),
     parent: () => createParentScreen({ onBack: goHome }),

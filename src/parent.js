@@ -1,6 +1,6 @@
 import { DAYS, UNITS } from '../data/curriculum.js';
 import { WORD_BANK } from './review.js';
-import { loadProgress, normalizeProgress, resetProgress, saveProgress } from './store.js';
+import { addProfile, exportAllData, importAllData, listProfiles, loadProgress, normalizeProgress, removeProfile, resetProgress, saveProgress, switchProfile } from './store.js';
 import { earnedStickers } from './rewards.js';
 import { NORMAL_RATE, SLOW_RATE, hasEnglishVoice, speak } from './speech.js';
 import { localDate } from './dates.js';
@@ -35,13 +35,9 @@ export function createGate({ onPass, onBack }) {
 }
 
 function isBackup(data) {
-  return (
-    data &&
-    data.app === 'english-learning' &&
-    data.progress &&
-    Array.isArray(data.progress.completed) &&
-    Array.isArray(data.progress.needsWork)
-  );
+  if (!data || data.app !== 'english-learning') return false;
+  if (data.store && Array.isArray(data.store.profiles)) return true;
+  return Boolean(data.progress && Array.isArray(data.progress.completed) && Array.isArray(data.progress.needsWork));
 }
 
 export function createParentScreen({ onBack }) {
@@ -58,7 +54,7 @@ export function createParentScreen({ onBack }) {
   }
 
   function exportProgress() {
-    const payload = { app: 'english-learning', version: 1, exportedAt: new Date().toISOString(), progress: loadProgress() };
+    const payload = { app: 'english-learning', version: 2, exportedAt: new Date().toISOString(), store: exportAllData(), progress: loadProgress() };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const link = el('a', { href: url, download: `english-progress-${localDate()}.json` });
     document.body.append(link);
@@ -95,8 +91,12 @@ export function createParentScreen({ onBack }) {
         {
           class: 'btn small',
           onclick: () => {
-            if (isImport) saveProgress(normalizeProgress(pending.data.progress));
-            else resetProgress();
+            if (isImport) {
+              if (pending.data.store) importAllData(pending.data.store);
+              else saveProgress(normalizeProgress(pending.data.progress));
+            } else {
+              resetProgress();
+            }
             notice = isImport ? '已匯入進度。' : '已重設進度。';
             pending = null;
             render();
@@ -170,6 +170,36 @@ export function createParentScreen({ onBack }) {
     );
   }
 
+  function accountsSection() {
+    const profiles = listProfiles();
+    const nameInput = el('input', {
+      id: 'new-profile-name',
+      maxlength: '12',
+      placeholder: '例如：哥哥、妹妹',
+      onkeydown: (e) => { if (e.key === 'Enter') create(); },
+    });
+    const create = () => {
+      if (addProfile(nameInput.value)) render();
+    };
+    return section(
+      '孩子帳號管理',
+      el('div', { class: 'speed-row' },
+        el('label', { for: 'new-profile-name' }, '新增孩子名字'),
+        nameInput,
+        el('button', { class: 'btn small', onclick: create }, '新增帳號'),
+      ),
+      ...profiles.map((p) =>
+        el('div', { class: 'weekly-wrong-item' },
+          el('span', {}, p.active ? `${p.name}（目前使用）` : p.name),
+          el('div', { class: 'options' },
+            ...(!p.active ? [el('button', { class: 'btn small', onclick: () => { switchProfile(p.id); render(); } }, `切換 ${p.name}`)] : []),
+            ...(profiles.length > 1 ? [el('button', { class: 'btn small ghost', onclick: () => { removeProfile(p.id); render(); } }, `刪除 ${p.name}`)] : []),
+          ),
+        ),
+      ),
+    );
+  }
+
   function render() {
     const progress = loadProgress();
     const done = (d) => progress.completed.includes(d);
@@ -192,6 +222,7 @@ export function createParentScreen({ onBack }) {
     root.replaceChildren(
       el('h1', {}, '家長專區'),
       ...voiceWarning,
+      accountsSection(),
       speechSettingsSection(progress),
       weeklyQuizSettingsSection(progress),
       section('學習進度', list('每日完成狀況', DAYS.map((d) => `Day ${d.day} · ${done(d.day) ? '✅ 完成' : '⬜ 還沒學'}`))),
