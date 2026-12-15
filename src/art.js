@@ -379,12 +379,118 @@ export function wordPictureElement(word, fallbackEmoji, attrs = {}) {
 }
 
 const ROLE_THEMES = {
+  'game-rps': { bg: '#fff3bf', ring: '#fab005', badge: '<circle cx="162" cy="40" r="24" fill="#f08c00"/><text x="162" y="49" font-size="24" text-anchor="middle">✋</text>' },
+  'game-slang': { bg: '#d8f5a2', ring: '#74b816', badge: '<circle cx="162" cy="40" r="24" fill="#5c940d"/><text x="162" y="49" font-size="22" text-anchor="middle">🎤</text>' },
+  'game-idiom': { bg: '#ffdeeb', ring: '#e64980', badge: '<circle cx="162" cy="40" r="24" fill="#c2255c"/><text x="162" y="49" font-size="22" text-anchor="middle">💬</text>' },
   'game-alpha': { bg: '#d0ebff', ring: '#49c5e0', badge: '<circle cx="162" cy="40" r="24" fill="#1b5e75"/><text x="162" y="49" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle" font-family="system-ui, sans-serif">A</text>' },
   'game-memory': { bg: '#d3f9d8', ring: '#51cf66', badge: '<circle cx="162" cy="40" r="24" fill="#2b7a3d"/><polygon points="165,22 151,42 162,42 158,58 174,36 163,36" fill="#ffe066"/>' },
+  'game-sentence': { bg: '#ffe8cc', ring: '#fd7e14', badge: '<circle cx="162" cy="40" r="24" fill="#d9480f"/><text x="162" y="49" font-size="22" text-anchor="middle">📝</text>' },
+  'util-farmer': { bg: '#fff9db', ring: '#f59f00', badge: '<circle cx="162" cy="40" r="24" fill="#e67700"/><text x="162" y="49" font-size="22" text-anchor="middle">🌾</text>' },
+  'util-fertilizer': { bg: '#ebfbee', ring: '#40c057', badge: '<circle cx="162" cy="40" r="24" fill="#2b8a3e"/><text x="162" y="48" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui, sans-serif">+2</text>' },
+  'util-mama': { bg: '#fff0f6', ring: '#ff6b9d', badge: '<circle cx="162" cy="40" r="24" fill="#d6336c"/><text x="162" y="49" font-size="22" text-anchor="middle">❤️</text>' },
+  'util-time': { bg: '#e7f5ff', ring: '#339af0', badge: '<circle cx="162" cy="40" r="24" fill="#1864ab"/><text x="162" y="48" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui, sans-serif">2x</text>' },
   'util-harvest': { bg: '#fff3bf', ring: '#fcc419', badge: '<circle cx="162" cy="40" r="24" fill="#e67700"/><rect x="148" y="34" width="28" height="16" rx="4" fill="#fff9db"/><circle cx="162" cy="32" r="5" fill="#ff6b6b"/>' },
   'util-water': { bg: '#e7f5ff', ring: '#339af0', badge: '<circle cx="162" cy="40" r="24" fill="#1864ab"/><path d="M162 24c7 9 11 14 11 18a11 11 0 0 1-22 0c0-4 4-9 11-18z" fill="#a5d8ff"/>' },
-  'util-seed': { bg: '#ffe8cc', ring: '#ff922b', badge: '<circle cx="162" cy="40" r="24" fill="#d9480f"/><path d="M162 54v-16M162 42c-9-7-15-1-6 4M162 40c9-7 15-1 6 4" stroke="#8ce99a" stroke-width="4" fill="none" stroke-linecap="round"/>' },
+  'util-seed': { bg: '#f3d9fa', ring: '#ae3ec9', badge: '<circle cx="162" cy="40" r="24" fill="#862e9c"/><text x="162" y="49" font-size="22" text-anchor="middle">🎓</text>' },
 };
+
+const GARDEN_SCENES = {
+  apple: `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9f0ff"/><stop offset="100%" stop-color="#e9f7df"/></linearGradient></defs>
+    <rect width="600" height="220" fill="url(#ga)"/>
+    <circle class="sc-sun" cx="520" cy="42" r="24" fill="#ffe066" opacity="0.9"/>
+    <g class="sc-cloud-1" fill="#ffffff" opacity="0.85"><ellipse cx="140" cy="40" rx="28" ry="12"/><ellipse cx="160" cy="36" rx="20" ry="11"/></g>
+    <g class="sc-cloud-2" fill="#ffffff" opacity="0.82"><ellipse cx="430" cy="48" rx="26" ry="11"/><ellipse cx="448" cy="44" rx="16" ry="9"/></g>
+    <path d="M0 165 Q150 130 300 160 T600 152 L600 220 L0 220 Z" fill="#b2f2bb"/>
+    <path d="M0 185 Q200 158 400 182 T600 176 L600 220 L0 220 Z" fill="#8ce99a"/>
+    <g class="sc-sway"><rect x="52" y="112" width="16" height="68" rx="6" fill="#a66b38"/><circle cx="60" cy="94" r="42" fill="#51cf66"/><circle cx="38" cy="104" r="26" fill="#40c057"/><circle cx="84" cy="106" r="24" fill="#69db7c"/><circle cx="48" cy="86" r="6" fill="#ff6b6b"/><circle cx="72" cy="96" r="6" fill="#ff6b6b"/><circle cx="56" cy="112" r="5.5" fill="#fa5252"/></g>
+    <g class="sc-sway sc-delay"><rect x="530" y="116" width="16" height="64" rx="6" fill="#a66b38"/><circle cx="538" cy="98" r="40" fill="#51cf66"/><circle cx="516" cy="108" r="24" fill="#69db7c"/><circle cx="560" cy="108" r="24" fill="#40c057"/><circle cx="528" cy="92" r="6" fill="#ff6b6b"/><circle cx="550" cy="104" r="6" fill="#fa5252"/><circle cx="536" cy="116" r="5.5" fill="#ff6b6b"/></g>
+    <g fill="#ffffff" opacity="0.9"><circle cx="130" cy="186" r="4"/><circle cx="136" cy="186" r="4"/><circle cx="133" cy="182" r="4"/><circle cx="133" cy="186" r="2.5" fill="#ffd43b"/><circle cx="470" cy="190" r="4"/><circle cx="476" cy="190" r="4"/><circle cx="473" cy="186" r="4"/><circle cx="473" cy="190" r="2.5" fill="#ffd43b"/></g>`,
+  sakura: `<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd6e7"/><stop offset="100%" stop-color="#fff0f6"/></linearGradient></defs>
+    <rect width="600" height="220" fill="url(#gs)"/>
+    <path d="M0 170 Q150 138 300 165 T600 158 L600 220 L0 220 Z" fill="#ffc9de"/>
+    <path d="M0 190 Q210 166 420 188 T600 180 L600 220 L0 220 Z" fill="#ffb3d1"/>
+    <g class="sc-sway"><path d="M0 80 Q46 92 86 72" stroke="#8d5524" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="28" cy="64" r="34" fill="#ff8fab"/><circle cx="66" cy="72" r="28" fill="#ffb3c6"/><circle cx="42" cy="92" r="24" fill="#ffa3bc"/><circle cx="96" cy="60" r="20" fill="#ffc2d4"/></g>
+    <g class="sc-sway sc-delay"><path d="M600 84 Q550 96 512 74" stroke="#8d5524" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="572" cy="66" r="34" fill="#ff8fab"/><circle cx="534" cy="74" r="28" fill="#ffb3c6"/><circle cx="558" cy="94" r="24" fill="#ffa3bc"/><circle cx="504" cy="62" r="20" fill="#ffc2d4"/></g>
+    <g class="sc-petal-1" fill="#ff8fab" opacity="0.85"><ellipse cx="145" cy="30" rx="7" ry="4" transform="rotate(-25 145 30)"/><ellipse cx="445" cy="24" rx="7" ry="4" transform="rotate(30 445 24)"/><ellipse cx="122" cy="80" rx="6" ry="3.5" transform="rotate(15 122 80)"/></g>
+    <g class="sc-petal-2" fill="#ffa3bc" opacity="0.85"><ellipse cx="188" cy="20" rx="6" ry="3.5" transform="rotate(20 188 20)"/><ellipse cx="415" cy="36" rx="6" ry="3.5" transform="rotate(-18 415 36)"/><ellipse cx="480" cy="66" rx="7" ry="4" transform="rotate(-20 480 66)"/></g>
+    <g><circle cx="76" cy="180" r="10" fill="#ff6b9d"/><circle cx="76" cy="180" r="4" fill="#fff3bf"/><circle cx="524" cy="182" r="10" fill="#ff6b9d"/><circle cx="524" cy="182" r="4" fill="#fff3bf"/></g>`,
+  candy: `<defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3d9fa"/><stop offset="100%" stop-color="#fff0f6"/></linearGradient></defs>
+    <rect width="600" height="220" fill="url(#gc)"/>
+    <g class="sc-cloud-1" fill="#ffffff" opacity="0.8"><ellipse cx="135" cy="42" rx="30" ry="13"/></g>
+    <g class="sc-cloud-2" fill="#ffffff" opacity="0.8"><ellipse cx="465" cy="46" rx="32" ry="13"/></g>
+    <path d="M0 168 Q150 138 300 164 T600 158 L600 220 L0 220 Z" fill="#e5dbff"/>
+    <path d="M0 190 Q190 168 380 190 T600 180 L600 220 L0 220 Z" fill="#d0bfff"/>
+    <g class="sc-lollipop"><rect x="56" y="102" width="8" height="86" rx="4" fill="#ffffff"/><circle cx="60" cy="84" r="30" fill="#ff6b9d"/><circle cx="60" cy="84" r="20" fill="none" stroke="#fff0f6" stroke-width="5"/><circle cx="60" cy="84" r="9" fill="#ffd43b"/></g>
+    <g class="sc-lollipop sc-delay"><rect x="536" y="106" width="8" height="82" rx="4" fill="#ffffff"/><circle cx="540" cy="88" r="28" fill="#4dabf7"/><circle cx="540" cy="88" r="18" fill="none" stroke="#e7f5ff" stroke-width="5"/><circle cx="540" cy="88" r="8" fill="#ff9ebb"/></g>
+    <g class="sc-sway"><rect x="112" y="138" width="6" height="48" rx="3" fill="#ffffff"/><circle cx="115" cy="128" r="16" fill="#63e6be"/><circle cx="115" cy="128" r="8" fill="#ffffff"/></g>
+    <g class="sc-sway sc-delay"><rect x="484" y="142" width="6" height="44" rx="3" fill="#ffffff"/><circle cx="487" cy="132" r="16" fill="#ffa94d"/><circle cx="487" cy="132" r="8" fill="#fff9db"/></g>
+    <g class="sc-float" opacity="0.85"><rect x="172" y="62" width="12" height="5" rx="2.5" fill="#ff6b6b" transform="rotate(25 172 62)"/><rect x="424" y="66" width="12" height="5" rx="2.5" fill="#ffd43b" transform="rotate(-20 424 66)"/><circle cx="152" cy="108" r="5" fill="#74c0fc"/><circle cx="448" cy="112" r="5" fill="#ff8fab"/></g>`,
+  ocean: `<defs><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5d8ff"/><stop offset="100%" stop-color="#dff7ff"/></linearGradient></defs>
+    <rect width="600" height="220" fill="url(#go)"/>
+    <polygon points="100,0 165,0 120,220 40,220" fill="#ffffff" opacity="0.18"/>
+    <polygon points="440,0 505,0 560,220 480,220" fill="#ffffff" opacity="0.18"/>
+    <path d="M0 176 Q150 156 300 176 T600 172 L600 220 L0 220 Z" fill="#ffe8cc"/>
+    <g class="sc-bubble-1" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.8"><circle cx="88" cy="144" r="9"/><circle cx="112" cy="126" r="5"/><circle cx="496" cy="136" r="8"/></g>
+    <g class="sc-bubble-2" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.8"><circle cx="136" cy="152" r="7"/><circle cx="520" cy="142" r="11"/><circle cx="468" cy="156" r="5"/></g>
+    <g class="sc-sway" stroke="#20c997" stroke-width="10" stroke-linecap="round" fill="none"><path d="M44 196 Q32 152 48 118"/><path d="M68 196 Q82 158 64 128"/></g>
+    <g class="sc-sway sc-delay" stroke="#20c997" stroke-width="10" stroke-linecap="round" fill="none"><path d="M554 196 Q568 154 550 120"/><path d="M530 196 Q518 162 534 134"/></g>
+    <g><circle cx="102" cy="172" r="18" fill="#ff8787"/><circle cx="86" cy="180" r="14" fill="#ffa8a8"/><circle cx="118" cy="182" r="14" fill="#ff6b6b"/></g>
+    <g><circle cx="498" cy="174" r="18" fill="#ffa94d"/><circle cx="516" cy="182" r="14" fill="#ffc078"/><circle cx="482" cy="184" r="13" fill="#ff922b"/></g>
+    <g class="sc-fish-r"><ellipse cx="140" cy="116" rx="14" ry="9" fill="#ffd43b"/><polygon points="126,116 116,108 116,124" fill="#fcc419"/><circle cx="146" cy="114" r="2" fill="#2f2519"/></g>
+    <g class="sc-fish-l"><ellipse cx="460" cy="96" rx="14" ry="9" fill="#ff8fab"/><polygon points="474,96 484,88 484,104" fill="#ff6b9d"/><circle cx="454" cy="94" r="2" fill="#2f2519"/></g>`,
+  space: `<defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141d47"/><stop offset="100%" stop-color="#2b3a7d"/></linearGradient></defs>
+    <rect width="600" height="220" fill="url(#gp)"/>
+    <circle cx="96" cy="120" r="68" fill="#5c7cfa" opacity="0.16"/>
+    <circle cx="508" cy="96" r="74" fill="#ae3ec9" opacity="0.18"/>
+    <g class="sc-twinkle-1" fill="#fff3bf"><circle cx="48" cy="36" r="2.5"/><circle cx="186" cy="68" r="3"/><circle cx="468" cy="64" r="2.2"/><circle cx="134" cy="156" r="2.5"/><circle cx="556" cy="168" r="2.2"/></g>
+    <g class="sc-twinkle-2" fill="#ffd43b"><circle cx="142" cy="28" r="2.2"/><circle cx="418" cy="34" r="2.5"/><circle cx="560" cy="40" r="3"/><circle cx="462" cy="154" r="2.5"/></g>
+    <g class="sc-float"><ellipse cx="82" cy="98" rx="46" ry="12" fill="none" stroke="#ffd43b" stroke-width="5" transform="rotate(-18 82 98)"/><circle cx="82" cy="98" r="24" fill="#ff922b"/><circle cx="74" cy="90" r="6" fill="#ffc078" opacity="0.6"/></g>
+    <g class="sc-float sc-delay"><circle cx="516" cy="78" r="24" fill="#ffe066"/><circle cx="526" cy="72" r="21" fill="#1e2a5e"/></g>
+    <g class="sc-rocket"><g transform="translate(490, 144) rotate(-25)"><path d="M18 0 C26 10 26 24 22 32 L14 32 C10 24 10 10 18 0 Z" fill="#ffffff"/><circle cx="18" cy="14" r="4.5" fill="#74c0fc"/><polygon points="12,24 4,34 14,32" fill="#ff6b6b"/><polygon points="24,24 32,34 22,32" fill="#ff6b6b"/><polygon points="15,32 18,42 21,32" fill="#ffd43b"/></g></g>`,
+};
+
+export function gardenSceneElement(themeId) {
+  const div = document.createElement('div');
+  div.className = 'garden-scene';
+  div.setAttribute('data-testid', 'garden-scene');
+  div.setAttribute('data-theme', themeId);
+  div.setAttribute('aria-hidden', 'true');
+  div.innerHTML = `<svg viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">${GARDEN_SCENES[themeId] ?? GARDEN_SCENES.apple}</svg>`;
+  return div;
+}
+
+export function giftBoxElement(ready = false) {
+  const div = document.createElement('div');
+  div.className = ready ? 'streak-gift-box gift-ready' : 'streak-gift-box gift-wiggle';
+  div.setAttribute('data-testid', 'streak-gift');
+  div.setAttribute('role', 'img');
+  div.setAttribute('aria-label', ready ? '第 7 天大禮物盒（可領取）' : '第 7 天大禮物盒（連續 7 天解鎖）');
+  div.innerHTML = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <path d="M40 24 C30 10, 14 14, 18 24 C21 30, 34 28, 40 26 Z" fill="#ffd43b" stroke="#c92a2a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M40 24 C50 10, 66 14, 62 24 C59 30, 46 28, 40 26 Z" fill="#ffd43b" stroke="#c92a2a" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="40" cy="24" r="5" fill="#fff3bf" stroke="#c92a2a" stroke-width="2.5"/>
+    <rect x="10" y="26" width="60" height="14" rx="5" fill="#ff6b6b" stroke="#c92a2a" stroke-width="2.5"/>
+    <rect x="14" y="40" width="52" height="32" rx="6" fill="#fa5252" stroke="#c92a2a" stroke-width="2.5"/>
+    <rect x="34" y="26" width="12" height="46" fill="#ffd43b"/>
+    <rect x="14" y="51" width="52" height="9" fill="#ffd43b"/>
+    <rect x="18" y="30" width="12" height="4" rx="2" fill="#ffa8a8" opacity="0.8"/>
+    <circle cx="23" cy="46" r="2.2" fill="#fff3bf"/>
+    <circle cx="57" cy="46" r="2.2" fill="#fff3bf"/>
+    <circle cx="23" cy="65" r="2.2" fill="#fff3bf"/>
+    <circle cx="57" cy="65" r="2.2" fill="#fff3bf"/>
+  </svg>`;
+  return div;
+}
+
+export function chestElement(opened = false) {
+  const div = document.createElement('div');
+  div.className = opened ? 'chest-art opened' : 'chest-art';
+  div.setAttribute('aria-hidden', 'true');
+  div.innerHTML = opened
+    ? `<svg viewBox="0 0 80 70" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="10" y="30" width="60" height="32" rx="6" fill="#d97706" stroke="#92400e" stroke-width="3"/><path d="M8 30l8-20h48l8 20z" fill="#fbbf24" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="32" width="48" height="12" fill="#fef08a"/><circle cx="40" cy="46" r="6" fill="#fde047" stroke="#92400e" stroke-width="2"/></svg>`
+    : `<svg viewBox="0 0 80 70" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect x="10" y="24" width="60" height="38" rx="6" fill="#d97706" stroke="#92400e" stroke-width="3"/><rect x="10" y="36" width="60" height="6" fill="#fbbf24"/><rect x="33" y="33" width="14" height="14" rx="3" fill="#fef08a" stroke="#92400e" stroke-width="2.5"/><circle cx="40" cy="40" r="2.5" fill="#92400e"/></svg>`;
+  return div;
+}
 
 export function shopPetElement(roleId, characterId, label) {
   const div = document.createElement('div');

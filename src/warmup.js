@@ -67,16 +67,45 @@ export function createWarmup(words, { onComplete } = {}) {
 
   function spellTiles(word, body) {
     const typed = [];
+    const usedButtons = [];
     const slots = el('p', { class: 'slots', 'aria-live': 'polite' }, '＿ '.repeat(word.length).trim());
     const tiles = el('div', { class: 'options' });
+    const actions = el('div', { class: 'options' });
     const buttons = [];
+    const syncSlots = () => {
+      slots.textContent = typed.length
+        ? [...word].map((_, i) => typed[i] ?? '＿').join(' ')
+        : '＿ '.repeat(word.length).trim();
+      actions.hidden = typed.length === 0 || typed.length === word.length;
+    };
+    const undoBtn = el('button', {
+      class: 'btn small ghost',
+      onclick: () => {
+        if (!typed.length) return;
+        typed.pop();
+        const prev = usedButtons.pop();
+        prev?.removeAttribute('disabled');
+        syncSlots();
+      },
+    }, '退一格');
+    const resetBtn = el('button', {
+      class: 'btn small ghost',
+      onclick: () => {
+        typed.length = 0;
+        while (usedButtons.length) usedButtons.pop().removeAttribute('disabled');
+        syncSlots();
+      },
+    }, '重拼');
+    actions.append(undoBtn, resetBtn);
+    actions.hidden = true;
     for (const letter of shuffle([...word])) {
       const button = el('button', {
         class: 'letter',
         onclick: () => {
           typed.push(letter);
+          usedButtons.push(button);
           button.setAttribute('disabled', '');
-          slots.textContent = typed.join(' ');
+          syncSlots();
           if (typed.length === word.length) {
             buttons.forEach((b) => b.setAttribute('disabled', ''));
             answer(word, typed.join('') === word, body);
@@ -86,7 +115,7 @@ export function createWarmup(words, { onComplete } = {}) {
       buttons.push(button);
       tiles.append(button);
     }
-    return [slots, tiles];
+    return [slots, tiles, actions];
   }
 
   function render() {

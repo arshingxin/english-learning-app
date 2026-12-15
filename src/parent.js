@@ -1,8 +1,8 @@
 import { DAYS, UNITS } from '../data/curriculum.js';
 import { WORD_BANK } from './review.js';
-import { addProfile, exportAllData, importAllData, listProfiles, loadProgress, normalizeProgress, removeProfile, resetProgress, saveProgress, switchProfile } from './store.js';
+import { activeProfile, addProfile, exportAllData, importAllData, listProfiles, loadProgress, normalizeProgress, removeProfile, resetProgress, saveProgress, switchProfile } from './store.js';
 import { earnedStickers } from './rewards.js';
-import { NORMAL_RATE, SLOW_RATE, hasEnglishVoice, speak } from './speech.js';
+import { NORMAL_RATE, SLOW_RATE, hasEnglishVoice, speak, speakZh } from './speech.js';
 import { localDate } from './dates.js';
 import { el } from './dom.js';
 
@@ -43,6 +43,8 @@ function isBackup(data) {
 export function createParentScreen({ onBack }) {
   const root = el('div', { class: 'parent' });
   let pending = null; // { kind: 'import', data } | { kind: 'reset' }
+  let pendingDelete = null; // { id, name }
+  let pendingResetSpeech = false;
   let notice = '';
 
   function section(label, ...children) {
@@ -108,6 +110,81 @@ export function createParentScreen({ onBack }) {
     )];
   }
 
+  function themeSettingsSection(progress) {
+    const current = progress.uiTheme === 'light' ? 'light' : 'dark';
+    const currentAccent = progress.uiAccent ?? '#f472b6';
+    const presets = [
+      { name: '粉紅', hex: '#f472b6' },
+      { name: '薰衣草紫', hex: '#a78bfa' },
+      { name: '天空藍', hex: '#38bdf8' },
+      { name: '薄荷綠', hex: '#34d399' },
+      { name: '奶油黃', hex: '#fbbf24' },
+      { name: '草莓紅', hex: '#fb7185' },
+    ];
+    const applyRootTheme = (mode, hex) => {
+      if (typeof document === 'undefined') return;
+      const rootEl = document.documentElement;
+      rootEl.dataset.theme = mode;
+      rootEl.style.setProperty('--accent', hex);
+      const r = Number.parseInt(hex.slice(1, 3), 16);
+      const g = Number.parseInt(hex.slice(3, 5), 16);
+      const b = Number.parseInt(hex.slice(5, 7), 16);
+      rootEl.style.setProperty('--accent-ink', (0.299 * r + 0.587 * g + 0.114 * b) > 168 ? '#1b1422' : '#ffffff');
+    };
+    const setTheme = (mode) => {
+      const latest = loadProgress();
+      saveProgress({ ...latest, uiTheme: mode });
+      applyRootTheme(mode, latest.uiAccent ?? '#f472b6');
+      render();
+    };
+    const setAccent = (hex) => {
+      const latest = loadProgress();
+      saveProgress({ ...latest, uiAccent: hex });
+      applyRootTheme(latest.uiTheme === 'light' ? 'light' : 'dark', hex);
+      render();
+    };
+    const colorPicker = el('input', {
+      id: 'theme-color-picker',
+      type: 'color',
+      class: 'color-picker',
+      value: currentAccent,
+      'aria-label': '自訂主題色',
+      oninput: () => {
+        const hex = colorPicker.value;
+        const latest = loadProgress();
+        saveProgress({ ...latest, uiAccent: hex });
+        applyRootTheme(latest.uiTheme === 'light' ? 'light' : 'dark', hex);
+      },
+    });
+    return section(
+      '外觀配色',
+      el('p', {}, '選擇深色或淺色模式，再用調色盤挑喜歡的顏色：'),
+      el('div', { class: 'options' },
+        el('button', {
+          class: current === 'dark' ? 'btn small' : 'btn small ghost',
+          'aria-pressed': String(current === 'dark'),
+          onclick: () => setTheme('dark'),
+        }, '🌙 暗色系列'),
+        el('button', {
+          class: current === 'light' ? 'btn small' : 'btn small ghost',
+          'aria-pressed': String(current === 'light'),
+          onclick: () => setTheme('light'),
+        }, '☀️ 淺色系列'),
+      ),
+      el('div', { class: 'palette-row', role: 'group', 'aria-label': '主題色票' },
+        ...presets.map((sw) => el('button', {
+          class: currentAccent.toLowerCase() === sw.hex ? 'swatch active' : 'swatch',
+          style: `background: ${sw.hex};`,
+          'aria-label': sw.name,
+          title: sw.name,
+          'aria-pressed': String(currentAccent.toLowerCase() === sw.hex),
+          onclick: () => setAccent(sw.hex),
+        })),
+        el('label', { for: 'theme-color-picker', class: 'color-picker-wrap' }, colorPicker, '🎨 調色盤'),
+      ),
+    );
+  }
+
   function speechSettingsSection(progress) {
     const sample = 'Good morning! How are you today?';
     const speedRow = (label, key, min, max, previewLabel, slow) => {
@@ -136,16 +213,37 @@ export function createParentScreen({ onBack }) {
       );
     };
     const resetRates = () => {
-      const latest = loadProgress();
-      saveProgress({ ...latest, speech: { normalRate: NORMAL_RATE, slowRate: SLOW_RATE } });
+      pendingResetSpeech = true;
       render();
     };
+    const zhToggle = el('input', {
+      id: 'toggle-zh-audio',
+      type: 'checkbox',
+      role: 'switch',
+      class: 'switch-input',
+      ...(progress.speech.showZhAudio !== false ? { checked: '' } : {}),
+      onchange: () => {
+        const enabled = zhToggle.checked;
+        const latest = loadProgress();
+        saveProgress({ ...latest, speech: { ...latest.speech, showZhAudio: enabled } });
+        if (typeof document !== 'undefined') document.body.dataset.zhAudio = enabled ? 'on' : 'off';
+      },
+    });
     return section(
       '語音速度設定',
       el('p', {}, `試聽句子：「${sample}」`),
       speedRow('正常速度', 'normalRate', 0.6, 1.3, '試聽正常速度', false),
       speedRow('慢速播放', 'slowRate', 0.25, 0.8, '試聽慢速', true),
-      el('div', { class: 'options' }, el('button', { class: 'btn small ghost', onclick: resetRates }, '恢復預設')),
+      el('div', { class: 'speed-row' },
+        el('label', { for: 'toggle-zh-audio', class: 'zh-toggle-label' },
+          el('span', {}, '顯示中文語音說明按鈕（適合還不認字的小朋友）'),
+          zhToggle,
+        ),
+      ),
+      el('div', { class: 'options' },
+        el('button', { class: 'btn small ghost', onclick: () => speakZh('你好！點這個按鈕就會用中文念給你聽喔！') }, '試聽中文'),
+        el('button', { class: 'btn small ghost', onclick: resetRates }, '恢復預設'),
+      ),
     );
   }
 
@@ -172,6 +270,7 @@ export function createParentScreen({ onBack }) {
 
   function accountsSection() {
     const profiles = listProfiles();
+    const currentChild = activeProfile();
     const nameInput = el('input', {
       id: 'new-profile-name',
       maxlength: '12',
@@ -183,19 +282,44 @@ export function createParentScreen({ onBack }) {
     };
     return section(
       '孩子帳號管理',
+      el('p', { 'data-testid': 'settings-active-child', class: 'translation' }, `點選小朋友即可切換，下方所有設定皆為「${currentChild.name}」專屬：`),
+      el('div', { class: 'account-list', role: 'radiogroup', 'aria-label': '選擇小朋友' },
+        ...profiles.map((p) => {
+          const radio = el('input', {
+            type: 'radio',
+            name: 'active-child',
+            class: 'account-radio',
+            'aria-label': `切換 ${p.name}`,
+            ...(p.active ? { checked: '' } : {}),
+            onchange: () => {
+              if (!p.active) {
+                switchProfile(p.id);
+                render();
+              }
+            },
+          });
+          return el('div', { class: p.active ? 'account-row active' : 'account-row' },
+            el('label', { class: 'account-select' },
+              el('span', { class: 'account-name' }, radio, ` ${p.name}`),
+              p.active
+                ? el('span', { class: 'account-badge' }, '✓ 目前使用')
+                : el('span', { class: 'account-switch-hint' }, '點選切換'),
+            ),
+            ...(profiles.length > 1
+              ? [el('button', {
+                  class: 'account-del',
+                  'aria-label': `刪除 ${p.name}`,
+                  title: `刪除 ${p.name}`,
+                  onclick: () => { pendingDelete = { id: p.id, name: p.name }; render(); },
+                }, '🗑')]
+              : []),
+          );
+        }),
+      ),
       el('div', { class: 'speed-row' },
         el('label', { for: 'new-profile-name' }, '新增孩子名字'),
         nameInput,
         el('button', { class: 'btn small', onclick: create }, '新增帳號'),
-      ),
-      ...profiles.map((p) =>
-        el('div', { class: 'weekly-wrong-item' },
-          el('span', {}, p.active ? `${p.name}（目前使用）` : p.name),
-          el('div', { class: 'options' },
-            ...(!p.active ? [el('button', { class: 'btn small', onclick: () => { switchProfile(p.id); render(); } }, `切換 ${p.name}`)] : []),
-            ...(profiles.length > 1 ? [el('button', { class: 'btn small ghost', onclick: () => { removeProfile(p.id); render(); } }, `刪除 ${p.name}`)] : []),
-          ),
-        ),
       ),
     );
   }
@@ -219,10 +343,67 @@ export function createParentScreen({ onBack }) {
       ? []
       : [section('語音檢查', el('p', { class: 'feedback', role: 'status' }, '這台裝置目前沒有可用的美式英文語音，系統可能無法正確念出英文。請在裝置或瀏覽器設定中安裝英文語音（en-US）。'))];
 
+    const deleteAlert = pendingDelete
+      ? [el('div', { class: 'alert-backdrop', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': '確認刪除帳號' },
+          el('div', { class: 'card alert-modal' },
+            el('h2', {}, `⚠️ 確定要刪除「${pendingDelete.name}」嗎？`),
+            el('p', {}, '刪除後，這位小朋友的所有學習進度、寵物與果園紀錄都會被永久移除，無法復原。'),
+            el('div', { class: 'options' },
+              el('button', {
+                class: 'btn small wrong',
+                onclick: () => {
+                  removeProfile(pendingDelete.id);
+                  pendingDelete = null;
+                  render();
+                },
+              }, '確定刪除'),
+              el('button', {
+                class: 'btn small ghost',
+                onclick: () => {
+                  pendingDelete = null;
+                  render();
+                },
+              }, '取消'),
+            ),
+          ),
+        )]
+      : [];
+
+    const resetSpeechAlert = pendingResetSpeech
+      ? [el('div', { class: 'alert-backdrop', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': '確認恢復預設' },
+          el('div', { class: 'card alert-modal' },
+            el('h2', {}, '⚠️ 確定要恢復語音預設值嗎？'),
+            el('p', {}, '會將目前小朋友的正常速度、慢速播放與中文語音按鈕還原為預設值。'),
+            el('div', { class: 'options' },
+              el('button', {
+                class: 'btn small wrong',
+                onclick: () => {
+                  const latest = loadProgress();
+                  saveProgress({ ...latest, speech: { normalRate: NORMAL_RATE, slowRate: SLOW_RATE, showZhAudio: true } });
+                  if (typeof document !== 'undefined') document.body.dataset.zhAudio = 'on';
+                  pendingResetSpeech = false;
+                  render();
+                },
+              }, '確定恢復'),
+              el('button', {
+                class: 'btn small ghost',
+                onclick: () => {
+                  pendingResetSpeech = false;
+                  render();
+                },
+              }, '取消'),
+            ),
+          ),
+        )]
+      : [];
+
     root.replaceChildren(
       el('h1', {}, '設定'),
       ...voiceWarning,
       accountsSection(),
+      ...deleteAlert,
+      ...resetSpeechAlert,
+      themeSettingsSection(progress),
       speechSettingsSection(progress),
       weeklyQuizSettingsSection(progress),
       section('學習進度', list('每日完成狀況', DAYS.map((d) => `Day ${d.day} · ${done(d.day) ? '✅ 完成' : '⬜ 還沒學'}`))),

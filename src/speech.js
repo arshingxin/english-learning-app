@@ -13,6 +13,10 @@ export function getSpeechRates() {
   return loadProgress().speech;
 }
 
+export function isZhAudioEnabled() {
+  return loadProgress().speech?.showZhAudio !== false;
+}
+
 // Some engines (and embedded browsers) never report that speech finished, so we stop
 // waiting after roughly as long as the sentence should take to say.
 export function speakTimeoutMs(text, rate = NORMAL_RATE) {
@@ -37,6 +41,38 @@ export function hasEnglishVoice() {
 
 export function stopSpeaking() {
   window.speechSynthesis?.cancel();
+}
+
+const PREFERRED_ZH_VOICES = /Meijia|HsiaoChen|Yating|Google 國語|Chinese \(Taiwan\)|zh[-_]TW/i;
+
+export function pickZhVoice(voices) {
+  const tw = voices.filter((v) => /^zh[-_](TW|Hant)/i.test(v.lang) && !NOVELTY_VOICES.test(v.name));
+  const anyZh = voices.filter((v) => /^zh/i.test(v.lang) && !NOVELTY_VOICES.test(v.name));
+  return tw.find((v) => PREFERRED_ZH_VOICES.test(v.name)) ?? tw[0] ?? anyZh[0] ?? null;
+}
+
+export function speakZh(text) {
+  const synth = window.speechSynthesis;
+  if (!synth) return Promise.resolve();
+  // Strip emojis and pictographs so Chinese TTS reads clean natural sentences.
+  const clean = String(text).replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+  if (!clean) return Promise.resolve();
+  return new Promise((resolve) => {
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = 'zh-TW';
+    utterance.rate = 0.95;
+    const voice = pickZhVoice(synth.getVoices());
+    if (voice) utterance.voice = voice;
+    const timer = setTimeout(resolve, Math.round(1500 + clean.length * 260));
+    const finish = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    synth.cancel();
+    synth.speak(utterance);
+  });
 }
 
 export function speak(text, { slow = false } = {}) {

@@ -17,7 +17,9 @@ export function defaultProgress() {
     streak: { count: 0, last: null },
     review: {},
     mascot: { character: 'dog', name: '', costumes: {}, background: 'meadow' },
-    speech: { normalRate: 1, slowRate: 0.45 },
+    speech: { normalRate: 1, slowRate: 0.45, showZhAudio: true },
+    uiTheme: 'dark',
+    uiAccent: '#f472b6',
     weeklyQuizCount: 10,
     weeklyStars: 0,
     weeklyMistakes: {},
@@ -30,7 +32,10 @@ export function defaultProgress() {
       fruits: 0,
       harvestedOn: {},
       turtles: [],
+      fedOn: {},
       lastGameDate: {},
+      checkIns: [],
+      bestStreak: 0,
       tutorialSeen: false,
       plots: {},
     },
@@ -105,12 +110,19 @@ export function normalizeProgress(raw) {
       if (typeof plotId === 'string' && isDate(d)) harvestedOn[plotId] = d;
     }
   }
+  const fedOn = {};
+  if (rawGarden.fedOn && typeof rawGarden.fedOn === 'object' && !Array.isArray(rawGarden.fedOn)) {
+    for (const [tId, d] of Object.entries(rawGarden.fedOn)) {
+      if (typeof tId === 'string' && isDate(d)) fedOn[tId] = d;
+    }
+  }
   const lastGameDate = {};
   if (rawGarden.lastGameDate && typeof rawGarden.lastGameDate === 'object' && !Array.isArray(rawGarden.lastGameDate)) {
     for (const [tId, d] of Object.entries(rawGarden.lastGameDate)) {
       if (typeof tId === 'string' && isDate(d)) lastGameDate[tId] = d;
     }
   }
+  const checkIns = Array.isArray(rawGarden.checkIns) ? [...new Set(rawGarden.checkIns.filter(isDate))].sort() : [];
   const garden = {
     theme: gardenTheme,
     orchardId,
@@ -119,7 +131,10 @@ export function normalizeProgress(raw) {
     fruits: isCount(rawGarden.fruits) ? rawGarden.fruits : 0,
     harvestedOn,
     turtles: strings(rawGarden.turtles),
+    fedOn,
     lastGameDate,
+    checkIns,
+    bestStreak: isCount(rawGarden.bestStreak) ? rawGarden.bestStreak : 0,
     tutorialSeen: Boolean(rawGarden.tutorialSeen),
     plots: gardenPlots,
   };
@@ -162,7 +177,10 @@ export function normalizeProgress(raw) {
     speech: {
       normalRate: clampRate(speech.normalRate, 0.6, 1.3, base.speech.normalRate),
       slowRate: clampRate(speech.slowRate, 0.25, 0.8, base.speech.slowRate),
+      showZhAudio: speech.showZhAudio !== false,
     },
+    uiTheme: raw.uiTheme === 'light' ? 'light' : 'dark',
+    uiAccent: typeof raw.uiAccent === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.uiAccent) ? raw.uiAccent : '#f472b6',
     weeklyQuizCount: clampQuizCount(raw.weeklyQuizCount, base.weeklyQuizCount),
     weeklyStars: isCount(raw.weeklyStars) ? raw.weeklyStars : 0,
     weeklyMistakes,
@@ -202,13 +220,14 @@ function loadStore() {
   return memory ?? defaultStore();
 }
 
-function saveStore(store) {
+function saveStore(store, { sync = true } = {}) {
   memory = store;
   try {
     localStorage.setItem(PROFILES_KEY, JSON.stringify(store));
   } catch {
     /* progress just won't persist */
   }
+  if (sync && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('english:profile-synced'));
 }
 
 export function loadProgress() {
@@ -220,7 +239,7 @@ export function saveProgress(progress) {
   const store = loadStore();
   const target = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0];
   target.progress = normalizeProgress(progress);
-  saveStore(store);
+  saveStore(store, { sync: false });
 }
 
 export function listProfiles() {
@@ -274,6 +293,7 @@ function update(change) {
   const progress = loadProgress();
   change(progress);
   saveProgress(progress);
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('english:progress-updated'));
 }
 
 export function markNeedsWork(text) {

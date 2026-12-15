@@ -3,7 +3,7 @@ import { loadProgress, updateProgress } from './store.js';
 import { awardWeeklyQuizStars } from './rewards.js';
 import { renderStatsPanel } from './stats.js';
 import { localDate } from './dates.js';
-import { speak } from './speech.js';
+import { isZhAudioEnabled, speak, speakZh } from './speech.js';
 import { el } from './dom.js';
 
 export const ALL_WORDS = WEEKLY_VOCAB.flatMap((w) => w.words.map((item) => ({ ...item, key: `${w.week}::${item.word}` })));
@@ -69,12 +69,21 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
   let selectedWords = new Set(ALL_WORDS.map((w) => w.key));
   let quiz = null;
 
+  function zhBtn(text, label = '🔊 聽中文', mini = false) {
+    if (!text || !isZhAudioEnabled()) return '';
+    return el('button', {
+      class: mini ? 'btn small ghost zh-tts-btn zh-mini-btn' : 'btn small ghost zh-tts-btn',
+      'data-testid': 'zh-tts-btn',
+      onclick: () => speakZh(text),
+    }, label);
+  }
+
   function exampleBlock(text, trans) {
     if (!text) return [];
     return [
       el('div', { class: 'weekly-example' },
         el('p', { class: 'en' }, text),
-        trans ? el('p', { class: 'zh' }, trans) : '',
+        trans ? el('p', { class: 'zh zh-inline' }, el('span', {}, trans), zhBtn(trans, '🔊 聽中文', true)) : '',
         el('div', { class: 'options' },
           el('button', { class: 'btn small ghost', onclick: () => speak(text) }, '聽例句'),
           el('button', { class: 'btn small ghost', onclick: () => speak(text, { slow: true }) }, '慢慢聽例句'),
@@ -90,7 +99,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       el('div', { class: 'weekly-word-head' },
         el('div', {},
           el('h3', { class: 'weekly-word' }, item.word),
-          el('p', { class: 'translation' }, item.chinese),
+          el('p', { class: 'translation zh-inline' }, el('span', {}, item.chinese), zhBtn(item.chinese, '🔊 聽中文', true)),
         ),
         el('div', { class: 'options' },
           el('button', { class: 'btn small', onclick: () => speak(item.word) }, '聽一聽'),
@@ -336,6 +345,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       const labels = ['A', 'B', 'C'];
       body.push(el('p', { class: 'weekly-word' }, q.item.chinese));
       body.push(el('p', {}, '點下面喇叭聽聲音，選出正確的發音：'));
+      body.push(zhBtn(`點下面喇叭聽聲音，找出${q.item.chinese}的英文發音`, '🔊 聽說明'));
       body.push(
         el('div', { class: 'options' },
           ...q.choices.map((opt, idx) =>
@@ -378,6 +388,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
       const typed = quiz.typedIndices.map((i) => q.tiles[i]);
       const slots = [...q.item.word].map((_, i) => typed[i] ?? '_').join(' ');
       body.push(el('p', {}, `聽發音，拼出「${q.item.chinese}」的英文單字：`));
+      body.push(zhBtn(`聽英文發音，拼出${q.item.chinese}`, '🔊 聽說明'));
       body.push(el('p', { class: 'slots', 'aria-label': '拼字區' }, slots));
       body.push(
         el('div', { class: 'options quiz-tiles' },
@@ -403,7 +414,10 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
         ),
       );
       if (!quiz.answered && quiz.typedIndices.length > 0) {
-        body.push(el('button', { class: 'btn small ghost', onclick: () => { quiz.typedIndices = []; render(); } }, '重拼'));
+        body.push(el('div', { class: 'options' },
+          el('button', { class: 'btn small ghost', onclick: () => { quiz.typedIndices.pop(); render(); } }, '退一格'),
+          el('button', { class: 'btn small ghost', onclick: () => { quiz.typedIndices = []; render(); } }, '重拼'),
+        ));
       }
       if (quiz.answered) {
         const attempt = quiz.typedIndices.map((i) => q.tiles[i]).join('');
@@ -453,7 +467,7 @@ export function createWeeklyVocabScreen({ onBack, onOpenMascot, initialTab = 'br
           el('div', { class: 'weekly-word-head' },
             el('div', {},
               el('h3', { class: 'weekly-word' }, item.word),
-              el('p', { class: 'translation' }, `${item.chinese} · 錯 ${count} 次`),
+              el('p', { class: 'translation zh-inline' }, el('span', {}, `${item.chinese} · 錯 ${count} 次`), zhBtn(item.chinese, '🔊 聽中文', true)),
             ),
             el('div', { class: 'options' },
               el('button', { class: 'btn small', onclick: () => speak(item.word) }, '聽一聽'),

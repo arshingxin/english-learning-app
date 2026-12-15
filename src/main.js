@@ -11,8 +11,8 @@ import { warmupWords } from './review.js';
 import { localDate } from './dates.js';
 import { activeProfile, getCurrent, isDayComplete, listProfiles, loadProgress, saveCurrent, switchProfile } from './store.js';
 import { chooseCostume, chooseMascot, completeDay, earnedStickers, selectedMascot, streakView, totalStars } from './rewards.js';
-import { stopSpeaking } from './speech.js';
-import { BACKGROUNDS, CHARACTERS, COSTUME_CATEGORIES } from '../data/rewards.js';
+import { speakZh, stopSpeaking } from './speech.js';
+import { BACKGROUNDS, CHARACTERS, COSTUMES, COSTUME_CATEGORIES } from '../data/rewards.js';
 import { el } from './dom.js';
 
 const root = document.getElementById('app');
@@ -365,8 +365,27 @@ function renderBottomNav() {
   );
 }
 
+function accentInkFor(hex) {
+  const r = Number.parseInt(hex.slice(1, 3), 16);
+  const g = Number.parseInt(hex.slice(3, 5), 16);
+  const b = Number.parseInt(hex.slice(5, 7), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 168 ? '#1b1422' : '#ffffff';
+}
+
+function syncZhAudioAttr() {
+  const p = loadProgress();
+  document.body.dataset.zhAudio = p.speech?.showZhAudio === false ? 'off' : 'on';
+  const rootEl = document.documentElement;
+  rootEl.dataset.theme = p.uiTheme === 'light' ? 'light' : 'dark';
+  const accent = /^#[0-9a-fA-F]{6}$/.test(p.uiAccent ?? '') ? p.uiAccent : '#f472b6';
+  rootEl.style.setProperty('--accent', accent);
+  rootEl.style.setProperty('--accent-ink', accentInkFor(accent));
+}
+
 function render() {
   stopSpeaking();
+  syncZhAudioAttr();
+  if (state.screen === 'mascot') pendingUnlockItems = [];
   const screens = {
     home: renderHome,
     lesson: renderLesson,
@@ -381,6 +400,9 @@ function render() {
   if (state.screen !== 'home' && !hasBottomNav) {
     nodes.push(el('header', { class: 'top-nav' }, el('button', { class: 'btn small ghost', onclick: goHome }, '回首頁')));
   }
+  if (pendingUnlockItems.length > 0) {
+    nodes.push(buildUnlockCelebration(pendingUnlockItems));
+  }
   nodes.push(screens[state.screen]());
   if (hasBottomNav) {
     nodes.push(renderBottomNav());
@@ -388,7 +410,69 @@ function render() {
   root.replaceChildren(...nodes);
 }
 
+const CATEGORY_ICON = Object.fromEntries(COSTUME_CATEGORIES.map((c) => [c.id, c.name.split(' ')[0]]));
+let lastKnownStars = totalStars();
+let pendingUnlockItems = [];
+
+function dismissUnlockToast() {
+  pendingUnlockItems = [];
+  document.querySelector('[data-testid="unlock-celebration"]')?.remove();
+}
+
+function buildUnlockCelebration(items) {
+  const names = items.map((it) => it.name).join('、');
+  const speechText = `恭喜你解鎖新裝扮囉！拿到${names}，快去幫寵物換上吧！`;
+  return el('div', { class: 'unlock-toast-wrap', 'data-testid': 'unlock-celebration', role: 'status', 'aria-live': 'polite' },
+    el('div', { class: 'card unlock-toast' },
+      el('div', { class: 'unlock-head' },
+        el('strong', {}, '🎉 解鎖新裝扮啦！'),
+        el('button', { class: 'btn small ghost', 'aria-label': '關閉解鎖通知', onclick: dismissUnlockToast }, '✕'),
+      ),
+      el('div', { class: 'unlock-sparkles', 'aria-hidden': 'true' }, '✨ 🌟 🎊 🌟 ✨'),
+      el('div', { class: 'unlock-items' },
+        ...items.map((it) => el('span', { class: 'unlock-chip' }, `${it.icon} ${it.name}`)),
+      ),
+      el('div', { class: 'options' },
+        el('button', { class: 'btn small ghost zh-tts-btn', onclick: () => speakZh(speechText) }, '🔊 念給我聽'),
+        el('button', {
+          class: 'btn small',
+          onclick: () => {
+            dismissUnlockToast();
+            goTo('mascot');
+          },
+        }, '✨ 去幫寵物換裝'),
+      ),
+    ),
+  );
+}
+
+function showUnlockCelebration(items) {
+  pendingUnlockItems = items;
+  document.querySelector('[data-testid="unlock-celebration"]')?.remove();
+  const banner = buildUnlockCelebration(items);
+  const topNav = root.querySelector('.top-nav');
+  if (topNav) topNav.after(banner);
+  else root.prepend(banner);
+}
+
 render();
+
+window.addEventListener('english:profile-synced', () => {
+  lastKnownStars = totalStars();
+  syncZhAudioAttr();
+});
+
+window.addEventListener('english:progress-updated', () => {
+  const nowStars = totalStars();
+  if (nowStars > lastKnownStars) {
+    const unlocked = [
+      ...COSTUMES.filter((c) => c.cost > lastKnownStars && c.cost <= nowStars).map((c) => ({ name: c.name, icon: CATEGORY_ICON[c.category] ?? '🎁' })),
+      ...BACKGROUNDS.filter((b) => b.cost > lastKnownStars && b.cost <= nowStars).map((b) => ({ name: b.name, icon: '🖼️' })),
+    ];
+    if (unlocked.length > 0) showUnlockCelebration(unlocked);
+  }
+  lastKnownStars = nowStars;
+});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {
