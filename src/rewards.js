@@ -112,6 +112,9 @@ export function selectedMascot() {
 
 export function chooseMascot(kind, id) {
   updateProgress((p) => {
+    if (kind === 'character' && p.mascot.character !== id) {
+      p.mascot.name = '';
+    }
     p.mascot[kind] = id;
   });
 }

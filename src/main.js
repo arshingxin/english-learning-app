@@ -338,12 +338,27 @@ function goHome() {
   goTo('home');
 }
 
+const PET_TAB_ICON = {
+  dog: '🐶',
+  'pond-turtle': '🐢',
+  tortoise: '🐢',
+  rabbit: '🐰',
+  cat: '🐱',
+  elephant: '🐘',
+  hippo: '🦛',
+  giraffe: '🦒',
+  panda: '🐼',
+  penguin: '🐧',
+};
+
 function renderBottomNav() {
+  const chosenPet = selectedMascot();
+  const petIcon = PET_TAB_ICON[chosenPet.character.id] ?? '🐾';
   const tabs = [
     { id: 'home', icon: '🏡', label: '首頁', target: 'home' },
     { id: 'garden', icon: '🌱', label: '單字果園', target: 'garden' },
     { id: 'weekly', icon: '📖', label: '每週單字', target: 'weekly' },
-    { id: 'mascot', icon: '🐾', label: `我的${selectedMascot().displayName}`, target: 'mascot' },
+    { id: 'mascot', icon: petIcon, label: `我的${chosenPet.displayName}`, target: 'mascot' },
     { id: 'parent', icon: '⚙️', label: '設定', target: 'parent' },
   ];
   return el(
