@@ -1,7 +1,7 @@
 import { STAGES, DAYS, REVIEW_STAGE_IDS, dayContent } from '../data/curriculum.js';
 import { createRepeatCard } from './repeat-card.js';
 import { createDialogue } from './dialogue.js';
-import { sceneElement, mascotElement, orchardBannerElement } from './art.js';
+import { sceneElement, mascotElement, orchardBannerElement, pondTurtleIconElement } from './art.js';
 import { createPhonics } from './phonics.js';
 import { createWarmup } from './warmup.js';
 import { createParentScreen } from './parent.js';
@@ -366,6 +366,9 @@ function renderBottomNav() {
     { class: 'bottom-nav', 'aria-label': '主要導覽' },
     ...tabs.map((t) => {
       const active = state.screen === t.id || (t.id === 'weekly' && state.screen === 'mistakes');
+      const iconNode = t.id === 'mascot' && chosenPet.character.id === 'pond-turtle'
+        ? pondTurtleIconElement()
+        : el('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon);
       return el(
         'button',
         {
@@ -373,7 +376,7 @@ function renderBottomNav() {
           'aria-current': active ? 'page' : 'false',
           onclick: () => goTo(t.target),
         },
-        el('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon),
+        iconNode,
         el('span', {}, t.label),
       );
     }),

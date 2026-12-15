@@ -262,6 +262,7 @@ h1, h2, p { margin: 0; }
   line-height: 1;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
+.bottom-tab .tab-icon svg { display: block; width: 28px; height: 28px; }
 .bottom-tab.active .tab-icon { box-shadow: 0 0 0 2px #ffe066; }
 .bottom-tab:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
 

@@ -234,18 +234,18 @@ const characters = {
 <ellipse cx="100" cy="108" rx="6.5" ry="4.5" fill="#4a3728"/>
 <path d="M91 116q4.5 6 9 0q4.5 6 9 0" stroke="#4a3728" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   'pond-turtle': `
-<ellipse cx="58" cy="172" rx="15" ry="9" fill="#74c668" stroke="#3b7a38" stroke-width="2.2" transform="rotate(-15 58 172)"/>
-<ellipse cx="142" cy="172" rx="15" ry="9" fill="#74c668" stroke="#3b7a38" stroke-width="2.2" transform="rotate(15 142 172)"/>
-<ellipse cx="100" cy="156" rx="48" ry="27" fill="#3b7a4b" stroke="#234d2f" stroke-width="3"/>
-<ellipse cx="100" cy="152" rx="34" ry="17" fill="#529e63"/>
-<path d="M72 146q28 12 56 0M84 136v36M116 136v36" stroke="#b2f2bb" stroke-width="2.2" fill="none" opacity="0.8"/>
-<ellipse cx="100" cy="100" rx="37" ry="34" fill="#74c668" stroke="#3b7a38" stroke-width="2.5"/>
-<path d="M64 95q10-4 14 6M136 95q-10-4-14 6" stroke="#ffe066" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-<circle cx="85" cy="95" r="6.5" fill="#2f2a2a"/><circle cx="82.8" cy="92.5" r="2.3" fill="#fff"/><circle cx="87" cy="97.5" r="1.1" fill="#fff"/>
-<circle cx="115" cy="95" r="6.5" fill="#2f2a2a"/><circle cx="112.8" cy="92.5" r="2.3" fill="#fff"/><circle cx="117" cy="97.5" r="1.1" fill="#fff"/>
-<ellipse cx="74" cy="107" rx="7" ry="4" fill="#ff9ebb" opacity="0.65"/>
-<ellipse cx="126" cy="107" rx="7" ry="4" fill="#ff9ebb" opacity="0.65"/>
-<path d="M91 112q9 8 18 0" stroke="#2f2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+<ellipse cx="58" cy="172" rx="14" ry="8.5" fill="#6b7462" stroke="#3d4438" stroke-width="2.2" transform="rotate(-18 58 172)"/>
+<ellipse cx="142" cy="172" rx="14" ry="8.5" fill="#6b7462" stroke="#3d4438" stroke-width="2.2" transform="rotate(18 142 172)"/>
+<ellipse cx="100" cy="154" rx="46" ry="30" fill="#5e422e" stroke="#382518" stroke-width="3"/>
+<ellipse cx="100" cy="153" rx="39" ry="24" fill="#6e4e37"/>
+<path d="M100 126V182M80 130Q72 154 80 179M120 130Q128 154 120 179" stroke="#ffe066" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="100" cy="100" rx="36" ry="33" fill="#6b7462" stroke="#3d4438" stroke-width="2.5"/>
+<path d="M66 93Q73 91 77 96M65 103Q73 102 77 107M134 93Q127 91 123 96M135 103Q127 102 123 107" stroke="#ffe066" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+<circle cx="85" cy="95" r="6.5" fill="#232020"/><circle cx="82.8" cy="92.5" r="2.3" fill="#fff"/><circle cx="87" cy="97.5" r="1.1" fill="#fff"/>
+<circle cx="115" cy="95" r="6.5" fill="#232020"/><circle cx="112.8" cy="92.5" r="2.3" fill="#fff"/><circle cx="117" cy="97.5" r="1.1" fill="#fff"/>
+<ellipse cx="75" cy="108" rx="6.5" ry="3.8" fill="#ff9ebb" opacity="0.65"/>
+<ellipse cx="125" cy="108" rx="6.5" ry="3.8" fill="#ff9ebb" opacity="0.65"/>
+<path d="M91 112q9 8 18 0" stroke="#232020" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   tortoise: `
 <rect x="58" y="156" width="19" height="24" rx="9" fill="#d9ad73" stroke="#8a5a2b" stroke-width="2.2"/>
 <rect x="123" y="156" width="19" height="24" rx="9" fill="#d9ad73" stroke="#8a5a2b" stroke-width="2.2"/>
@@ -448,6 +448,25 @@ const GARDEN_SCENES = {
     <g class="sc-float sc-delay"><circle cx="516" cy="78" r="24" fill="#ffe066"/><circle cx="526" cy="72" r="21" fill="#1e2a5e"/></g>
     <g class="sc-rocket"><g transform="translate(490, 144) rotate(-25)"><path d="M18 0 C26 10 26 24 22 32 L14 32 C10 24 10 10 18 0 Z" fill="#ffffff"/><circle cx="18" cy="14" r="4.5" fill="#74c0fc"/><polygon points="12,24 4,34 14,32" fill="#ff6b6b"/><polygon points="24,24 32,34 22,32" fill="#ff6b6b"/><polygon points="15,32 18,42 21,32" fill="#ffd43b"/></g></g>`,
 };
+
+export function pondTurtleIconElement() {
+  const span = document.createElement('span');
+  span.className = 'tab-icon';
+  span.setAttribute('aria-hidden', 'true');
+  span.setAttribute('data-pet-icon', 'pond-turtle');
+  span.innerHTML = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <ellipse cx="11" cy="17" rx="4.2" ry="2.6" fill="#6b7462" stroke="#3d4438" stroke-width="1.2" transform="rotate(-25 11 17)"/>
+    <ellipse cx="29" cy="17" rx="4.2" ry="2.6" fill="#6b7462" stroke="#3d4438" stroke-width="1.2" transform="rotate(25 29 17)"/>
+    <ellipse cx="12" cy="30" rx="4" ry="2.5" fill="#6b7462" stroke="#3d4438" stroke-width="1.2" transform="rotate(25 12 30)"/>
+    <ellipse cx="28" cy="30" rx="4" ry="2.5" fill="#6b7462" stroke="#3d4438" stroke-width="1.2" transform="rotate(-25 28 30)"/>
+    <circle cx="20" cy="9" r="5" fill="#6b7462" stroke="#3d4438" stroke-width="1.2"/>
+    <path d="M16 8.5l2 1.5M24 8.5l-2 1.5" stroke="#ffe066" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="18.2" cy="7.5" r="1" fill="#232020"/><circle cx="21.8" cy="7.5" r="1" fill="#232020"/>
+    <ellipse cx="20" cy="24" rx="10.5" ry="12" fill="#5e422e" stroke="#382518" stroke-width="1.6"/>
+    <path d="M20 13V35M14.5 15Q12.2 24 14.5 33M25.5 15Q27.8 24 25.5 33" stroke="#ffe066" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+  </svg>`;
+  return span;
+}
 
 export function gardenSceneElement(themeId) {
   const div = document.createElement('div');
