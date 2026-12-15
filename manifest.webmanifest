@@ -1,0 +1,19 @@
+{
+  "name": "英文小學堂",
+  "short_name": "英文小學堂",
+  "description": "小三英文互動教材與單字果園",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11131f",
+  "theme_color": "#f472b6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

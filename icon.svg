@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b1e2e"/>
+      <stop offset="100%" stop-color="#2c1d36"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="264" r="176" fill="#f472b6" opacity="0.18"/>
+  <!-- Cute three-striped mud turtle mascot -->
+  <ellipse cx="152" cy="376" rx="34" ry="20" fill="#6b7462" stroke="#3d4438" stroke-width="6" transform="rotate(-18 152 376)"/>
+  <ellipse cx="360" cy="376" rx="34" ry="20" fill="#6b7462" stroke="#3d4438" stroke-width="6" transform="rotate(18 360 376)"/>
+  <ellipse cx="256" cy="336" rx="110" ry="72" fill="#5e422e" stroke="#382518" stroke-width="7"/>
+  <path d="M256 268V404M206 276Q188 336 206 396M306 276Q324 336 306 396" stroke="#ffe066" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <ellipse cx="256" cy="204" rx="88" ry="80" fill="#6b7462" stroke="#3d4438" stroke-width="6"/>
+  <path d="M174 188Q192 184 202 196M172 212Q192 208 202 220M338 188Q320 184 310 196M340 212Q320 208 310 220" stroke="#ffe066" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="220" cy="192" r="15" fill="#232020"/><circle cx="215" cy="186" r="5" fill="#fff"/>
+  <circle cx="292" cy="192" r="15" fill="#232020"/><circle cx="287" cy="186" r="5" fill="#fff"/>
+  <ellipse cx="196" cy="222" rx="16" ry="9" fill="#ff9ebb" opacity="0.7"/>
+  <ellipse cx="316" cy="222" rx="16" ry="9" fill="#ff9ebb" opacity="0.7"/>
+  <path d="M234 232q22 18 44 0" stroke="#232020" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- ABC badge -->
+  <rect x="316" y="72" width="124" height="62" rx="31" fill="#f472b6"/>
+  <text x="378" y="114" font-size="36" font-weight="800" fill="#1b1422" text-anchor="middle" font-family="system-ui, sans-serif">ABC</text>
+</svg>
